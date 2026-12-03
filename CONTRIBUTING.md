@@ -2,8 +2,8 @@
 
 ## Preparar el entorno
 ```bash
-git clone https://github.com/USUARIO/clarifica.git
-cd clarifica
+git clone https://github.com/USUARIO/agentes_data_science.git
+cd agentes_data_science
 python -m venv .venv && source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env

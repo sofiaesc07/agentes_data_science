@@ -1,0 +1,7 @@
+Reunión con Servicio al Cliente — participantes: Andrés Ruiz (Jefe de Servicio al Cliente), equipo de Data Science.
+Andrés: Los reclamos aumentaron bastante este año y no sabemos cuáles clientes están en riesgo de irse.
+Andrés: Queremos identificar a los clientes con alta probabilidad de abandono para llamarlos antes.
+Data Science: ¿De dónde sacamos la información?
+Andrés: Del historial de tickets del CRM y de la tabla de clientes activos del ERP.
+Andrés: Nos sirve un listado mensual con el score de riesgo de cada cliente.
+Andrés: Lo necesitamos lo antes posible, el gerente está presionando.

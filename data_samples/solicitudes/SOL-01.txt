@@ -1,0 +1,16 @@
+De: Lucía Méndez (Gerencia Comercial)
+Asunto: Tablero semanal de ventas vs. metas por tienda
+
+Hola equipo,
+
+En la Gerencia Comercial no tenemos visibilidad de qué tiendas van por debajo de su meta hasta que cerramos el mes, y para entonces ya es tarde para reaccionar.
+Necesitamos un dashboard en Power BI que compare las ventas reales contra la meta de cada tienda.
+Los datos pueden salir de la tabla de facturación del ERP y del archivo mensual de metas por tienda en Excel que prepara Planificación.
+Nos interesa ver el monto vendido por tienda, por categoría y por semana.
+El análisis debe cubrir desde enero 2025 a noviembre 2026 y luego actualizarse semanalmente, todos los lunes.
+Se considera listo si los totales cuadran con el cierre contable con una diferencia menor al 1 %.
+Lo necesitamos para el 18/12/2026, antes del comité de ventas.
+
+Saludos,
+Lucía Méndez
+Gerente Comercial

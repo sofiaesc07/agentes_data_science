@@ -1,0 +1,12 @@
+De: Marco Paz (Gerencia de Créditos y Cobros)
+Asunto: Priorización de cartera morosa
+
+Buenas tardes,
+Se nos está acumulando la cartera en mora y el equipo de cobros no da abasto.
+Queremos un modelo que priorice a qué clientes llamar primero.
+Pueden usar la base de datos 1 y la fuente X, ahí está todo.
+Entrega: 15/01/2027.
+
+Gracias,
+Marco Paz
+Jefe de Cobros

@@ -1,0 +1,13 @@
+Título: Seguimiento de presupuesto vs. gasto real por centro de costo
+Solicitante: Roberto Lima, Contralor Financiero
+Área: Gerencia de Finanzas
+Problema: Las desviaciones de gasto se detectan hasta el cierre trimestral y no da tiempo de corregir.
+Objetivo: Identificar mensualmente los centros de costo que superan su presupuesto en más de 5 %.
+Entregable: Reporte en Excel con semáforo por centro de costo.
+Fuentes: tabla de pólizas contables del módulo de contabilidad del ERP; archivo de presupuesto anual por centro de costo en Excel
+Variables: centro de costo, cuenta contable, monto presupuestado, monto ejecutado, mes
+Periodo: enero 2026 a diciembre 2026
+Frecuencia: mensual
+Criterios de aceptación: el total ejecutado cuadra con el estado de resultados del mes; cada centro de costo tiene responsable asignado
+Fecha límite: 08/01/2027
+Restricciones: solo se puede usar información aprobada por Contraloría

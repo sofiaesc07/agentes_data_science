@@ -1,0 +1,118 @@
+# Plantilla única de ficha técnica (alcance de la propuesta: un tipo de solicitud, una plantilla).
+# "obligatorio" define la cobertura. "aliases" permiten reconocer encabezados en la solicitud.
+# "marcadores" son pistas para frases sin encabezado. "pregunta" la usa el Agente de validación.
+nombre: Ficha técnica de requerimiento de Data Science
+version: 1
+campos:
+  - clave: titulo
+    etiqueta: Título del requerimiento
+    obligatorio: true
+    tipo: texto
+    aliases: [asunto, titulo, título, nombre del proyecto, requerimiento]
+    pregunta: "¿Qué nombre corto identifica este requerimiento?"
+
+  - clave: solicitante
+    etiqueta: Solicitante (nombre y cargo)
+    obligatorio: true
+    tipo: texto
+    aliases: [de, solicitante, solicitado por, enviado por]
+    pregunta: "¿Quién es la persona solicitante y cuál es su cargo?"
+
+  - clave: area_negocio
+    etiqueta: Área de negocio
+    obligatorio: true
+    tipo: texto
+    aliases: [area, área, gerencia, departamento, unidad]
+    pregunta: "¿Para qué área o gerencia es el requerimiento?"
+
+  - clave: problema_negocio
+    etiqueta: Problema de negocio
+    obligatorio: true
+    tipo: texto
+    aliases: [problema, situación, situacion, contexto, antecedentes]
+    marcadores: [problema, no sabemos, no tenemos, cayendo, bajaron, bajando, aumentó, aumento, se nos, perdiendo, preocupa, cuesta, tardamos, no logramos, sin visibilidad]
+    pregunta: "¿Qué problema de negocio se quiere resolver y cómo se nota hoy?"
+
+  - clave: objetivo
+    etiqueta: Objetivo
+    obligatorio: true
+    tipo: texto
+    aliases: [objetivo, objetivos, propósito, proposito, meta, finalidad]
+    marcadores: [queremos, necesitamos, nos gustaría, nos gustaria, el objetivo, buscamos, quisiéramos, quisieramos, la idea es, identificar, predecir, estimar, entender]
+    pregunta: "¿Qué decisión o resultado de negocio se busca con este análisis?"
+
+  - clave: resultado_esperado
+    etiqueta: Resultado esperado / entregable
+    obligatorio: true
+    tipo: texto
+    aliases: [entregable, entregables, resultado esperado, resultado, producto esperado]
+    marcadores: [dashboard, tablero, reporte, informe, modelo, listado, lista de, presentación, presentacion, score, segmentación, segmentacion, alerta, archivo de salida]
+    pregunta: "¿Qué entregable espera recibir (tablero, reporte, modelo, listado) y en qué formato?"
+
+  - clave: fuentes_datos
+    etiqueta: Fuentes de datos (sistema y tabla/archivo)
+    obligatorio: true
+    tipo: lista_fuentes
+    aliases: [fuentes, fuentes de datos, datos disponibles, insumos, origen de datos]
+    pregunta: "¿De qué sistemas y tablas/archivos exactos salen los datos? (p. ej., tabla de facturación del ERP, historial de tickets del CRM, archivo mensual de metas por tienda en Excel)"
+
+  - clave: variables_requeridas
+    etiqueta: Variables / campos requeridos
+    obligatorio: true
+    tipo: lista
+    aliases: [variables, campos, columnas, indicadores, métricas, metricas, kpis, dimensiones]
+    pregunta: "¿Qué variables o campos se necesitan (p. ej., monto facturado, fecha, código de tienda, categoría)?"
+
+  - clave: periodo_analisis
+    etiqueta: Periodo de análisis
+    obligatorio: true
+    tipo: texto
+    aliases: [periodo, período, rango de fechas, horizonte, ventana]
+    pregunta: "¿Qué periodo de datos debe cubrir el análisis (p. ej., enero 2025 a octubre 2026)?"
+
+  - clave: frecuencia_entrega
+    etiqueta: Frecuencia de entrega
+    obligatorio: true
+    tipo: opcion
+    opciones: [única vez, diaria, semanal, quincenal, mensual, trimestral]
+    aliases: [frecuencia, periodicidad, actualización, actualizacion]
+    pregunta: "¿Es un entregable de una sola vez o se actualiza con alguna frecuencia (diaria, semanal, mensual)?"
+
+  - clave: criterios_aceptacion
+    etiqueta: Criterios de aceptación
+    obligatorio: true
+    tipo: lista
+    aliases: [criterios de aceptación, criterios de aceptacion, criterios, aceptación, aceptacion, validación, validacion]
+    marcadores: [debe cuadrar, que cuadre, precisión, precision, error menor, al menos, como mínimo, como minimo, tiene que, debe coincidir, se considera listo]
+    pregunta: "¿Cómo sabremos que el entregable está correcto? (p. ej., cuadra con el cierre contable con diferencia < 1 %)"
+
+  - clave: fecha_limite
+    etiqueta: Fecha límite
+    obligatorio: true
+    tipo: fecha
+    aliases: [fecha límite, fecha limite, fecha de entrega, entrega, para cuándo, plazo, deadline]
+    pregunta: "¿Cuál es la fecha límite de entrega (día/mes/año)?"
+
+  - clave: restricciones
+    etiqueta: Restricciones y confidencialidad
+    obligatorio: false
+    tipo: texto
+    aliases: [restricciones, confidencialidad, limitaciones, consideraciones]
+    marcadores: [confidencial, no se puede, no podemos, solo se, sólo se, únicamente, unicamente, sin incluir, anonimizar, no compartir]
+    pregunta: "¿Hay restricciones de confidencialidad, herramientas o acceso a datos?"
+
+  - clave: usuarios_finales
+    etiqueta: Usuarios finales
+    obligatorio: false
+    tipo: texto
+    aliases: [usuarios, usuarios finales, dirigido a, audiencia]
+    marcadores: [lo usarán, lo usaran, usarán, usaran, lo va a usar, dirigido a]
+    pregunta: "¿Quiénes usarán el entregable?"
+
+  - clave: prioridad
+    etiqueta: Prioridad
+    obligatorio: false
+    tipo: opcion
+    opciones: [baja, media, alta, crítica]
+    aliases: [prioridad, urgencia]
+    pregunta: "¿Qué prioridad tiene frente a otros requerimientos?"

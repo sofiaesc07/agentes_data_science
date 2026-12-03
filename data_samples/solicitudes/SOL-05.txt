@@ -1,0 +1,14 @@
+De: Patricia Gómez (Gerencia de Recursos Humanos)
+Asunto: Análisis de rotación de personal en tiendas
+
+La rotación en tiendas aumentó y cada salida nos cuesta en reclutamiento y capacitación.
+Queremos entender qué factores explican que un colaborador renuncie en sus primeros seis meses.
+Los datos están en la tabla de movimientos de personal del sistema de nómina y en el archivo de encuestas de clima en Excel.
+Es confidencial: no se puede compartir información individual con nombres; todo debe ir anonimizado.
+Esperamos una presentación con hallazgos para el comité de dirección, por única vez.
+Periodo: últimos 24 meses.
+La entrega es el 22/01/2027.
+
+Atentamente,
+Patricia Gómez
+Gerente de Recursos Humanos

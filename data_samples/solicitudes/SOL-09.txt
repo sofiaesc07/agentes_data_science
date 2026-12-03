@@ -1,0 +1,13 @@
+De: Valeria Ortiz (Gerencia de Comercio Electrónico)
+Asunto: Abandono de carrito en la tienda en línea
+
+Cerca de siete de cada diez carritos en la tienda en línea no terminan en compra y no sabemos en qué paso se pierden.
+Queremos identificar en qué etapa del proceso de pago abandonan los clientes y qué productos se dejan más.
+La información está en la tabla de pedidos del ecommerce y en el reporte de embudo de Google Analytics.
+Esperamos un dashboard semanal que usarán el equipo de ecommerce y la gerencia comercial.
+Periodo: últimos 12 meses.
+Fecha de entrega: 29/01/2027.
+
+Saludos,
+Valeria Ortiz
+Gerente de Comercio Electrónico

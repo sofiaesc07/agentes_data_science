@@ -1,0 +1,35 @@
+flowchart LR
+    U([Persona usuaria<br/>Streamlit]) -->|correo / transcripción / documento| REQ[(requests)]
+    U -->|Procesar| ORQ
+
+    subgraph ORQ[Orquestador + gobernanza en código]
+        G{{governance.py<br/>acciones · herramientas · propuestas<br/>filtro de inyección · validación de esquema}}
+        A1[Agente 1<br/>Interpretación]
+        A2[Agente 2<br/>Validación]
+        A3[Agente 3<br/>Especificación técnica]
+        A4[Agente 4<br/>Seguimiento]
+        G --> A1 -->|InterpretationOutput JSON| A2 -->|ValidationOutput JSON| A3 -->|SpecOutput JSON| A4
+    end
+
+    Y[(Plantilla .yaml)] --> A1 & A2 & A3
+    CAT[(Catálogo de fuentes<br/>ERP · CRM · POS · WMS · Excel)] --> A2
+    LLM[(LLM opcional<br/>evidencia literal verificada)] -.-> A1
+
+    A3 -->|borrador de ficha vN| SV[(spec_versions)]
+    A4 -->|propuesta registrar_pendientes| PA[(proposed_actions)]
+    PA --> H{Revisión humana}
+    H -->|aprobar| T[(tasks · pendientes)]
+    H -->|aprobar| CAL[(calendar_events<br/>calendario propio<br/>sin traslapes)]
+    CAL --> ICS[Exportación .ics]
+    CAL -.opcional.-> GC[Google Calendar OAuth]
+
+    U -->|registrar ronda enviada| T
+    U -->|registrar respuesta del solicitante| T
+    T -->|respuesta confirma el campo| REQ
+    U -->|corregir y aprobar ficha| SV
+
+    A4 -->|SELECT estados, plazos,<br/>historial, eventos| T & CAL
+    GC -. proyección, NO fuente de estado .-x T
+
+    ORQ & H & T & CAL -->|cada ejecución| LOG[(agent_runs<br/>bitácora redactada)]
+    REQ & SV & T --> IMP[Impacto: 4 métricas]

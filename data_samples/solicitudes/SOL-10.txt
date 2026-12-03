@@ -1,0 +1,15 @@
+De: Hugo Morales (Gerencia de Operaciones de Tiendas)
+Asunto: Tiempos de espera en caja
+
+Los clientes se quejan de las filas en caja los fines de semana y las encuestas de satisfacción bajaron.
+Queremos estimar cuántas cajas abrir por hora en cada tienda para reducir los tiempos de espera.
+Los datos están en la tabla de transacciones del POS y en el archivo de encuestas de satisfacción en Excel.
+Variables: tienda, fecha, hora, número de transacciones, cajas abiertas, tiempo promedio de atención.
+El modelo debe tener un error menor al 10 % en la estimación de transacciones por hora.
+Esperamos un reporte con la recomendación de cajas por hora, actualizado semanalmente.
+Periodo: últimos 6 meses.
+Fecha límite: 30/01/2027.
+
+Saludos,
+Hugo Morales
+Gerente de Operaciones de Tiendas

@@ -1,0 +1,86 @@
+"""Adaptador LLM opcional. Sin clave configurada, `available` es False y los agentes
+usan reglas deterministas. La salida del LLM SIEMPRE se valida con Pydantic y con
+comprobaciones contra el texto fuente antes de usarse.
+
+Proveedores: anthropic | openai (API HTTP oficial). Solo librería estándar (urllib).
+NOTA: la llamada real no se ejecutó en el desarrollo (no había clave); está cubierta
+por pruebas con transporte simulado.
+"""
+from __future__ import annotations
+
+import json
+import re
+import urllib.error
+import urllib.request
+from typing import Callable
+
+from src.config import Settings
+
+Transport = Callable[[str, dict, dict], dict]
+
+
+def _http_post(url: str, headers: dict, body: dict) -> dict:
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (URL fija por proveedor)
+        return json.loads(resp.read().decode())
+
+
+class LLMAdapter:
+    def __init__(self, settings: Settings, transport: Transport | None = None):
+        self.settings = settings
+        self.transport = transport or _http_post
+        self.last_usage: dict = {}
+
+    @property
+    def available(self) -> bool:
+        return self.settings.llm_enabled
+
+    def complete(self, system: str, user: str, max_tokens: int = 1200) -> str | None:
+        if not self.available:
+            return None
+        p = self.settings.llm_provider
+        try:
+            if p == "anthropic":
+                data = self.transport(
+                    "https://api.anthropic.com/v1/messages",
+                    {"x-api-key": self.settings.llm_api_key, "anthropic-version": "2023-06-01",
+                     "content-type": "application/json"},
+                    {"model": self.settings.llm_model, "max_tokens": max_tokens, "system": system,
+                     "messages": [{"role": "user", "content": user}]},
+                )
+                self.last_usage = data.get("usage", {})
+                return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+            if p == "openai":
+                data = self.transport(
+                    "https://api.openai.com/v1/chat/completions",
+                    {"Authorization": f"Bearer {self.settings.llm_api_key}", "Content-Type": "application/json"},
+                    {"model": self.settings.llm_model, "max_tokens": max_tokens,
+                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
+                )
+                self.last_usage = data.get("usage", {})
+                return data["choices"][0]["message"]["content"]
+        except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
+            raise LLMError(f"Fallo del proveedor LLM: {type(exc).__name__}") from exc
+        raise LLMError(f"Proveedor LLM no soportado: {p}")
+
+    @staticmethod
+    def extract_json(text: str | None):
+        if not text:
+            return None
+        m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+        raw = m.group(1) if m else text
+        start = min([i for i in (raw.find("["), raw.find("{")) if i >= 0], default=-1)
+        if start < 0:
+            return None
+        try:
+            return json.loads(raw[start:])
+        except json.JSONDecodeError:
+            end = max(raw.rfind("]"), raw.rfind("}"))
+            try:
+                return json.loads(raw[start:end + 1])
+            except json.JSONDecodeError:
+                return None
+
+
+class LLMError(Exception):
+    pass

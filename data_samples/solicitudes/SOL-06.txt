@@ -1,0 +1,12 @@
+De: Daniel Castillo (Gerencia de Mercadeo)
+Asunto: Efectividad de campañas digitales
+
+No sabemos qué campañas digitales realmente traen ventas y cuáles solo gastan presupuesto.
+Queremos medir el retorno de cada campaña por canal.
+Se puede usar el reporte de campañas de Google Analytics y la tabla de oportunidades del CRM.
+Nos gustaría un informe con el costo por venta de cada campaña, mensual.
+Lo necesitamos para el 15 de enero.
+
+Saludos,
+Daniel Castillo
+Jefe de Mercadeo Digital

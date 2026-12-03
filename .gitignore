@@ -1,0 +1,46 @@
+# Secretos y credenciales
+.env
+.env.*
+!.env.example
+credentials*.json
+token*.json
+client_secret*.json
+*.pem
+*.key
+
+# Datos locales (pueden contener información real)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.ics
+evidence/private/
+evidence/measurements_real*.csv
+
+# Python / entornos / caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.streamlit/secrets.toml
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Frontend
+frontend/node_modules/
+frontend/*.tsbuildinfo
+
+# Secretos locales para Docker
+secrets/*
+!secrets/README.md

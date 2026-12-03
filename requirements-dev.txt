@@ -1,0 +1,2 @@
+# OPCIONAL: capturas automáticas de la app en ejecución
+playwright>=1.45

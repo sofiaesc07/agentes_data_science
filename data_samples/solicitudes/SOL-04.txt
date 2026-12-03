@@ -1,0 +1,13 @@
+De: Sofía Herrera (Gerencia de Logística)
+Asunto: Alertas de quiebre de inventario
+
+Estamos perdiendo ventas porque los productos se agotan en bodega sin que nadie lo note.
+Necesitamos un reporte de alertas de productos con riesgo de quiebre de stock.
+La información está en la tabla de existencias del WMS y en el historial de pedidos del ERP.
+El reporte debe ser semanal. Aunque para el comité lo ideal sería verlo de forma mensual.
+Variables: código de producto, bodega, existencia actual, demanda promedio, días de inventario.
+Fecha límite: 10/12/2026, aunque también nos sirve para el 20/12/2026.
+
+Saludos,
+Sofía Herrera
+Coordinadora de Logística

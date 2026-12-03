@@ -1,0 +1,20 @@
+# Uso:  docker compose up --build   →  http://localhost:8000
+services:
+  clarifica:
+    build: .
+    image: clarifica:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/app.db
+      # La credencial de Google se monta como archivo de solo lectura (ver volumes)
+      GOOGLE_SERVICE_ACCOUNT_FILE: /run/secrets/google-service-account.json
+    volumes:
+      - clarifica-data:/app/data
+      - ./secrets:/run/secrets:ro
+    restart: unless-stopped
+
+volumes:
+  clarifica-data:

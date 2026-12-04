@@ -8,23 +8,24 @@ Cuatro agentes trabajan en cadena (**Interpretación → Validación → Especif
 un esquema definido. Una persona aprueba todo lo que cambia datos, y cada ejecución queda en una bitácora auditable.
 
 **Stack:** FastAPI · SQLite o Postgres · React + TypeScript + Vite · Tailwind · shadcn/ui · Recharts · dnd-kit ·
-Docker · GitHub Actions.
+Podman o Docker · GitHub Actions.
 
 ---
 
 ## Ejecutar
 
-### Opción A — Docker (recomendado)
+### Opción A — Contenedores (recomendado)
 ```bash
 cp .env.example .env            # Windows: Copy-Item .env.example .env
-docker compose up --build
+podman compose up --build       # o: docker compose up --build
 ```
-Abra **http://localhost:8000**. Los datos se guardan en el volumen `clarifica-data`. La credencial de Google va en
+La imagen se construye desde el `Containerfile`, el equivalente de un Dockerfile que leen tanto Podman como Docker.
+`compose.yaml` ya lo indica, así que los dos comandos funcionan igual. Abra **http://localhost:8000**. Los datos se guardan en el volumen `clarifica-data`. La credencial de Google va en
 `secrets/google-service-account.json` (ver [docs/GOOGLE_CALENDAR.md](docs/GOOGLE_CALENDAR.md)).
 
 Para cargar solicitudes de ejemplo:
 ```bash
-docker compose exec clarifica python scripts/cargar_ejemplos.py
+podman compose exec clarifica python scripts/cargar_ejemplos.py
 ```
 
 ### Opción B — Python local (Windows PowerShell)
@@ -50,7 +51,7 @@ npm run build                                            # regenera frontend/dis
 py -m pytest -q          # 112 pruebas (dominio, agentes, gobernanza, calendario, Google simulado, API, UI)
 cd frontend; npm run build
 ```
-GitHub Actions corre ambas, más la construcción de la imagen Docker, en cada PR (`.github/workflows/verificar.yml`).
+GitHub Actions corre ambas en cada PR, y además levanta la app con `docker compose` y prueba que responda (`.github/workflows/verificar.yml`).
 En local, `python tools/verificar.py` corre las pruebas y las revisiones del flujo.
 
 ---

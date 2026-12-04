@@ -1,0 +1,28 @@
+# Uso:  podman compose up --build   (o docker compose up --build)   →  http://localhost:8000
+services:
+  clarifica:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/clarifica:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/app.db
+      # La credencial de Google se monta como archivo de solo lectura (ver volumes)
+      GOOGLE_SERVICE_ACCOUNT_FILE: /run/secrets/google-service-account.json
+    volumes:
+      - clarifica-data:/app/data
+      - ./secrets:/run/secrets:ro
+    # Va aquí y no en el Containerfile: Podman ignora HEALTHCHECK en imágenes con formato OCI.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  clarifica-data:

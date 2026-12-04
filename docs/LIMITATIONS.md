@@ -38,8 +38,8 @@
     autenticación, HTTPS y una base persistente (p. ej., Postgres): no está preparada para eso.
 18. Los componentes de UI siguen el estilo shadcn/ui, pero se escribieron a mano sobre Radix: el CLI de shadcn no tenía
     acceso a su registro en el entorno de desarrollo. `components.json` queda listo para usar el CLI más adelante.
-19. La imagen Docker no se pudo construir en el entorno de desarrollo (sin acceso a Docker Hub). Se reprodujeron sus
-    pasos fuera de Docker (npm ci + build, pip install en Python 3.12, misma estructura de archivos, healthcheck) y la
-    app arrancó y respondió. GitHub Actions construye la imagen en cada push.
+19. La imagen se construyó y corrió con Podman 6.1 en Windows (`podman compose up --build`), también con un UID al
+    azar del grupo 0, como en OpenShift. CI la levanta con `docker compose` en cada PR. La primera construcción tarda
+    unos 5 minutos.
 20. El soporte de Postgres está probado a nivel de configuración (normalización de la URL); no se conectó a un
     servidor Postgres real.

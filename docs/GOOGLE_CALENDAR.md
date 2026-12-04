@@ -4,7 +4,7 @@ Clarifica publica en Google Calendar los recordatorios que una persona aprobó. 
 
 | Modo | Cuándo | Login |
 |---|---|---|
-| **service_account** (recomendado) | Docker, servidor o app publicada | Ninguno: una «cuenta de servicio» escribe en un calendario que usted le comparte |
+| **service_account** (recomendado) | Contenedor, servidor o app publicada | Ninguno: una «cuenta de servicio» escribe en un calendario que usted le comparte |
 | oauth | Uso local en su computadora | Usted autoriza con su cuenta en el navegador |
 
 Estado de verificación: la lógica está probada con un simulador de la API (`tests/test_google_calendar_mock.py`) y con
@@ -30,7 +30,7 @@ pasos (unos 10 minutos).
    GOOGLE_CALENDAR_ID=xxxxxxxx@group.calendar.google.com
    GOOGLE_SERVICE_ACCOUNT_FILE=C:\Users\USUARIO\.clarifica\google-service-account.json
    ```
-   - **Docker**: copie el JSON como `secrets/google-service-account.json`; el `docker-compose.yml` ya lo monta.
+   - **Contenedores**: copie el JSON como `secrets/google-service-account.json`; el `compose.yaml` ya lo monta.
    - **Nube** (Render u otro): pegue el contenido del JSON en la variable secreta `GOOGLE_SERVICE_ACCOUNT_JSON`.
 6. Reinicie la app y abra **Calendario**: debe decir «Conectado». Apruebe los pendientes de un proyecto: los
    recordatorios se publican solos. El botón **Sincronizar ahora** reintenta cuando hubo errores.
@@ -55,4 +55,4 @@ devuelven a Clarifica: el estado de una tarea solo lo cambia una persona dentro 
 
 Cree un cliente OAuth de tipo **App de escritorio** en la consola, guarde el JSON como
 `GOOGLE_CREDENTIALS_FILE` (fuera del repo) y defina `GOOGLE_AUTH_MODE=oauth`. La primera conexión abre el navegador
-para autorizar y el token queda en `GOOGLE_TOKEN_FILE`. Este modo no funciona dentro de Docker ni en un servidor.
+para autorizar y el token queda en `GOOGLE_TOKEN_FILE`. Este modo no funciona dentro de un contenedor ni en un servidor.

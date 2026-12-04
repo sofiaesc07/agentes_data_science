@@ -19,7 +19,7 @@ cd frontend && npm install && npm run dev            # http://localhost:5173
 4. Antes de abrir el PR: `python tools/verificar.py` y `cd frontend && npm run build`, ambos en verde. Si cambió la interfaz, haga
    commit también de `frontend/dist`.
 5. Revise que `git status` no incluya `.env`, `secrets/` ni `data/`.
-6. Abra un Pull Request hacia `develop`: GitHub Actions corre las revisiones, las pruebas, el build y la imagen Docker.
+6. Abra un Pull Request hacia `develop`: GitHub Actions corre las revisiones, las pruebas, el build y una prueba de humo de la app con `docker compose`.
 7. Por cada entrega, un PR de `develop` a `main` que aprueba Sofía. La entrega se marca con una etiqueta.
 
 ## Mapa del código

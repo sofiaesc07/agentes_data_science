@@ -85,7 +85,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build -t clarifica:ci .
+      # El mismo comando del README: se construye desde el Containerfile y se espera el healthcheck.
+      - name: Levantar con docker compose
+        run: cp .env.example .env && docker compose up --build --detach --wait --wait-timeout 120
+      - name: Prueba de humo
+        run: |
+          curl --fail --silent http://localhost:8000/api/health
+          curl --fail --silent --output /dev/null http://localhost:8000/
+      - name: Registro del contenedor si falla
+        if: failure()
+        run: docker compose logs
 
   flujo:
     if: github.event_name == 'pull_request'

@@ -28,6 +28,9 @@ Para cargar solicitudes de ejemplo:
 podman compose exec clarifica python scripts/cargar_ejemplos.py
 ```
 
+Opcional: para la demo en OpenShift (por ejemplo, la Developer Sandbox de Red Hat) hay un chart de Helm en
+[deploy/openshift](deploy/openshift/README.md). Compose no depende de él.
+
 ### Opción B — Python local (Windows PowerShell)
 ```powershell
 py -3.11 -m venv .venv

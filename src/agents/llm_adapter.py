@@ -69,23 +69,30 @@ class LLMAdapter:
                     b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"
                 )
             if p in _CHAT_COMPLETIONS:
+                body = {
+                    "model": self.settings.llm_model,
+                    "max_tokens": max_tokens,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                }
+                if p == "openrouter":
+                    # Con razonamiento, Haiku 5.5 gastaba todo max_tokens pensando y no respondía.
+                    body["reasoning"] = {"enabled": False}
                 data = self.transport(
                     _CHAT_COMPLETIONS[p],
                     {
                         "Authorization": f"Bearer {self.settings.llm_api_key}",
                         "Content-Type": "application/json",
                     },
-                    {
-                        "model": self.settings.llm_model,
-                        "max_tokens": max_tokens,
-                        "messages": [
-                            {"role": "system", "content": system},
-                            {"role": "user", "content": user},
-                        ],
-                    },
+                    body,
                 )
                 self.last_usage = data.get("usage", {})
-                return data["choices"][0]["message"]["content"]
+                choice = data["choices"][0]
+                if not choice["message"].get("content"):
+                    raise LLMError(f"Respuesta vacía (finish_reason={choice.get('finish_reason')})")
+                return choice["message"]["content"]
         except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
             raise LLMError(f"Fallo del proveedor LLM: {type(exc).__name__}") from exc
         raise LLMError(f"Proveedor LLM no soportado: {p}")

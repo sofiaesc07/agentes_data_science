@@ -13,7 +13,7 @@ from src.agents.base import AgentContext, BaseAgent
 from src.agents.governance import GovernanceError
 from src.agents.llm_adapter import LLMError
 from src.domain.extraction import check_llm_value, extract, is_business_request
-from src.domain.sources import assess_source, norm
+from src.domain.sources import norm
 from src.domain.template import load_template
 from src.schemas import Elemento, InterpretationOutput
 
@@ -75,14 +75,13 @@ class InterpretationAgent(BaseAgent):
                 continue
             # La cita existe, pero además tiene que corresponder al campo; si no, el campo queda como pregunta.
             valor = str(item.get("valor", "")).strip() or ev
-            motivo, valor = check_llm_value(template.get(campo), valor, ev)
+            motivo, valor, verificado = check_llm_value(template.get(campo), valor, ev)
             if motivo:
                 descartados.append({"campo": campo, "valor": valor, "evidencia": ev, "motivo": motivo})
                 continue
-            el = Elemento(campo=campo, valor=valor, evidencia=ev, metodo="llm")
-            if campo == "fuentes_datos":
-                ok, motivo = assess_source(el.valor)
-                el.ambiguo, el.nota = not ok, ("" if ok else motivo)
+            # Lo que no se pudo verificar con reglas no cuenta hasta que una persona lo confirme.
+            el = Elemento(campo=campo, valor=valor, evidencia=ev, metodo="llm", ambiguo=not verificado,
+                          nota="" if verificado else "propuesta del LLM: confirmar")
             if campo == "fecha_limite":
                 el.ambiguo, el.nota = True, "fecha propuesta por LLM: confirmar"
             out.setdefault(campo, []).append(el.model_dump())

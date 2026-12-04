@@ -41,13 +41,12 @@ class InterpretationAgent(BaseAgent):
         self.use_tool(ctx, "parser_reglas")
         base = extract(text, template)
         modo = "reglas"
-        if ctx.llm.available:
+        # Las reglas mandan: el LLM solo busca los campos que ellas no encontraron.
+        faltantes = [c for c in template.claves if not base["elementos"].get(c)]
+        if ctx.llm.available and faltantes:
             self.use_tool(ctx, "llm_interpretacion")
             try:
-                extra = self._llm(text, template, ctx)
-                for campo, els in extra.items():
-                    known = {norm(e["valor"]) for e in base["elementos"].get(campo, [])}
-                    base["elementos"][campo] += [e for e in els if norm(e["valor"]) not in known]
+                base["elementos"].update(self._llm(text, faltantes, ctx))
                 modo = "reglas+llm_verificado"
             except (LLMError, ValidationError, ValueError, TypeError, KeyError) as exc:
                 ctx.recorder.error_message = f"LLM descartado ({type(exc).__name__}); se usan solo reglas"
@@ -56,8 +55,8 @@ class InterpretationAgent(BaseAgent):
                                    fechas_relativas=base["fechas_relativas"], modo=modo)
         return out.model_dump()
 
-    def _llm(self, text: str, template, ctx: AgentContext) -> dict[str, list[dict]]:
-        prompt = self.system_prompt.format(campos=", ".join(template.claves))
+    def _llm(self, text: str, campos: list[str], ctx: AgentContext) -> dict[str, list[dict]]:
+        prompt = self.system_prompt.format(campos=", ".join(campos))
         data = ctx.llm.extract_json(ctx.llm.complete(prompt, text))
         if not isinstance(data, dict) or not isinstance(data.get("elementos"), list):
             raise ValueError("JSON del LLM sin 'elementos'")
@@ -65,7 +64,7 @@ class InterpretationAgent(BaseAgent):
         out: dict[str, list[dict]] = {}
         for item in data["elementos"]:
             campo = item.get("campo")
-            if campo not in template.claves:
+            if campo not in campos:
                 continue
             ev = str(item.get("evidencia", "")).strip()
             # Anti-alucinación: la evidencia debe existir literalmente en la solicitud.

@@ -1,0 +1,32 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tools"]
+# Los temporales de las pruebas quedan dentro del proyecto.
+addopts = "--basetemp=.pytest_tmp"
+
+[tool.ruff]
+line-length = 100
+src = ["tools", "tests"]
+# El código anterior al flujo se agrega aquí conforme se toca (D-001).
+include = ["tools/**/*.py", "tests/test_flujo_git.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "SIM", "C90", "N", "PT", "RUF"]
+# RUF001-003 marcan como ambiguos × y −, que se usan en textos en español.
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.coverage.run]
+source = ["src", "tools"]
+# src/ui es la interfaz Streamlit anterior; verificar.py solo encadena comandos.
+omit = ["src/ui/*", "tools/verificar.py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true

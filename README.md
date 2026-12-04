@@ -50,7 +50,8 @@ npm run build                                            # regenera frontend/dis
 py -m pytest -q          # 112 pruebas (dominio, agentes, gobernanza, calendario, Google simulado, API, UI)
 cd frontend; npm run build
 ```
-GitHub Actions corre ambas, más la construcción de la imagen Docker, en cada push (`.github/workflows/ci.yml`).
+GitHub Actions corre ambas, más la construcción de la imagen Docker, en cada PR (`.github/workflows/verificar.yml`).
+En local, `python tools/verificar.py` corre las pruebas y las revisiones del flujo.
 
 ---
 

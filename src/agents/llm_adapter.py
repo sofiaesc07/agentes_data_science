@@ -6,13 +6,14 @@ Proveedores: anthropic | openai (API HTTP oficial). Solo librería estándar (ur
 NOTA: la llamada real no se ejecutó en el desarrollo (no había clave); está cubierta
 por pruebas con transporte simulado.
 """
+
 from __future__ import annotations
 
 import json
 import re
 import urllib.error
 import urllib.request
-from typing import Callable
+from collections.abc import Callable
 
 from src.config import Settings
 
@@ -20,7 +21,9 @@ Transport = Callable[[str, dict, dict], dict]
 
 
 def _http_post(url: str, headers: dict, body: dict) -> dict:
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode(), headers=headers, method="POST"
+    )
     with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (URL fija por proveedor)
         return json.loads(resp.read().decode())
 
@@ -43,19 +46,37 @@ class LLMAdapter:
             if p == "anthropic":
                 data = self.transport(
                     "https://api.anthropic.com/v1/messages",
-                    {"x-api-key": self.settings.llm_api_key, "anthropic-version": "2023-06-01",
-                     "content-type": "application/json"},
-                    {"model": self.settings.llm_model, "max_tokens": max_tokens, "system": system,
-                     "messages": [{"role": "user", "content": user}]},
+                    {
+                        "x-api-key": self.settings.llm_api_key,
+                        "anthropic-version": "2023-06-01",
+                        "content-type": "application/json",
+                    },
+                    {
+                        "model": self.settings.llm_model,
+                        "max_tokens": max_tokens,
+                        "system": system,
+                        "messages": [{"role": "user", "content": user}],
+                    },
                 )
                 self.last_usage = data.get("usage", {})
-                return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+                return "".join(
+                    b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"
+                )
             if p == "openai":
                 data = self.transport(
                     "https://api.openai.com/v1/chat/completions",
-                    {"Authorization": f"Bearer {self.settings.llm_api_key}", "Content-Type": "application/json"},
-                    {"model": self.settings.llm_model, "max_tokens": max_tokens,
-                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
+                    {
+                        "Authorization": f"Bearer {self.settings.llm_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    {
+                        "model": self.settings.llm_model,
+                        "max_tokens": max_tokens,
+                        "messages": [
+                            {"role": "system", "content": system},
+                            {"role": "user", "content": user},
+                        ],
+                    },
                 )
                 self.last_usage = data.get("usage", {})
                 return data["choices"][0]["message"]["content"]
@@ -77,7 +98,7 @@ class LLMAdapter:
         except json.JSONDecodeError:
             end = max(raw.rfind("]"), raw.rfind("}"))
             try:
-                return json.loads(raw[start:end + 1])
+                return json.loads(raw[start : end + 1])
             except json.JSONDecodeError:
                 return None
 

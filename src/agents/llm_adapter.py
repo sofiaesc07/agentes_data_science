@@ -2,7 +2,7 @@
 usan reglas deterministas. La salida del LLM SIEMPRE se valida con Pydantic y con
 comprobaciones contra el texto fuente antes de usarse.
 
-Proveedores: anthropic | openai (API HTTP oficial). Solo librería estándar (urllib).
+Proveedores: anthropic | openai | openrouter (API HTTP oficial). Solo librería estándar (urllib).
 NOTA: la llamada real no se ejecutó en el desarrollo (no había clave); está cubierta
 por pruebas con transporte simulado.
 """
@@ -19,12 +19,18 @@ from src.config import Settings
 
 Transport = Callable[[str, dict, dict], dict]
 
+# OpenRouter expone la misma API de chat que OpenAI.
+_CHAT_COMPLETIONS = {
+    "openai": "https://api.openai.com/v1/chat/completions",
+    "openrouter": "https://openrouter.ai/api/v1/chat/completions",
+}
+
 
 def _http_post(url: str, headers: dict, body: dict) -> dict:
-    req = urllib.request.Request(
-        url, data=json.dumps(body).encode(), headers=headers, method="POST"
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (URL fija por proveedor)
+    # Las URL son las constantes de cada proveedor, nunca un dato de la solicitud.
+    data = json.dumps(body).encode()
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")  # noqa: S310
+    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
         return json.loads(resp.read().decode())
 
 
@@ -62,9 +68,9 @@ class LLMAdapter:
                 return "".join(
                     b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"
                 )
-            if p == "openai":
+            if p in _CHAT_COMPLETIONS:
                 data = self.transport(
-                    "https://api.openai.com/v1/chat/completions",
+                    _CHAT_COMPLETIONS[p],
                     {
                         "Authorization": f"Bearer {self.settings.llm_api_key}",
                         "Content-Type": "application/json",

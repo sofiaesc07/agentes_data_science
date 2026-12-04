@@ -1,5 +1,9 @@
+# OpenShift puede cambiarlas por un espejo (deploy/openshift): Docker Hub limita las descargas anónimas.
+ARG NODE_IMAGE=docker.io/library/node:22-alpine
+ARG PYTHON_IMAGE=docker.io/library/python:3.12-slim
+
 # ---------- 1) Compilar el frontend (React + Vite) ----------
-FROM docker.io/library/node:22-alpine AS web
+FROM ${NODE_IMAGE} AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -7,7 +11,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---------- 2) Backend FastAPI que sirve API + interfaz ----------
-FROM docker.io/library/python:3.12-slim AS app
+FROM ${PYTHON_IMAGE} AS app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     DATABASE_URL=sqlite:////app/data/app.db PORT=8000
 WORKDIR /app

@@ -99,7 +99,7 @@ y código de acceso opcional (`APP_ACCESS_CODE`).
 
 - [Google Calendar](docs/GOOGLE_CALENDAR.md) · [Publicar gratis](docs/DEPLOY.md) · [Arquitectura](docs/architecture.md)
 - [Hoja de ruta: lo que falta](ROADMAP.md) · [Cómo contribuir](CONTRIBUTING.md) · [Limitaciones](docs/LIMITATIONS.md)
-- Curso: [trazabilidad](docs/REQUIREMENTS_TRACEABILITY.md) · [guion de demo](docs/DEMO_SCRIPT.md) ·
+- Curso: [ejecuciones de evaluación](docs/EVALUACION.md) · [trazabilidad](docs/REQUIREMENTS_TRACEABILITY.md) · [guion de demo](docs/DEMO_SCRIPT.md) ·
   [pitch](docs/PITCH_OUTLINE.md) · [borrador de informe](docs/FINAL_REPORT_DRAFT.md) · [costos](docs/COST_MODEL.md)
 
 ## Seguridad
@@ -109,3 +109,5 @@ solicitudes de `data_samples/` son ficticias (empresa inventada). Anonimice cual
 cargarla.
 
 *Proyecto del curso Data Science at Work, Postgrado en Análisis y Predicción de Datos, 2026.*
+
+Licencia: [MIT](LICENSE).

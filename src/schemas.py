@@ -75,6 +75,8 @@ class InterpretationOutput(BaseModel):
     elementos: dict[str, list[Elemento]]
     fechas_relativas: list[str] = Field(default_factory=list)
     modo: str = "reglas"
+    # Propuestas del LLM con cita literal que no correspondían al campo; quedan en la bitácora.
+    descartados_llm: list[dict] = Field(default_factory=list)
 
 
 class Question(BaseModel):

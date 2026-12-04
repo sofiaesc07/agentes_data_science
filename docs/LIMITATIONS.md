@@ -13,8 +13,8 @@
 ## Agentes
 4. **Sin LLM por defecto.** La interpretación usa reglas y patrones (encabezados, marcadores, catálogo de fuentes). Rinde
    bien en correos y documentos con estructura razonable; en transcripciones desordenadas (p. ej. SOL-02) detecta menos
-   campos y por eso pregunta más. Con LLM, solo se acepta lo que trae evidencia literal.
-5. La llamada HTTP real al LLM **no se probó** (no había clave); está cubierta con transporte simulado.
+   campos y por eso pregunta más. Con LLM, este solo busca los campos que las reglas no encontraron, y solo se acepta lo que trae evidencia literal.
+5. La llamada real al LLM se probó con OpenRouter y `anthropic/claude-haiku-5.5` sobre las 10 solicitudes de ejemplo. Las pruebas automáticas usan un transporte simulado.
 6. La detección de inyección y de intenciones fuera de rol funciona por patrones y no es exhaustiva. La garantía de
    fondo es estructural: los agentes no escriben y `TaskService` rechaza actores-agente.
 7. Una sola plantilla y un tipo de solicitud (alcance de la propuesta).

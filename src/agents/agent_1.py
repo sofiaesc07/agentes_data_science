@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from src.agents.base import AgentContext, BaseAgent
 from src.agents.governance import GovernanceError
 from src.agents.llm_adapter import LLMError
-from src.domain.extraction import extract, is_business_request
+from src.domain.extraction import check_llm_value, extract, is_business_request
 from src.domain.sources import assess_source, norm
 from src.domain.template import load_template
 from src.schemas import Elemento, InterpretationOutput
@@ -41,21 +41,24 @@ class InterpretationAgent(BaseAgent):
         self.use_tool(ctx, "parser_reglas")
         base = extract(text, template)
         modo = "reglas"
+        descartados: list[dict] = []
         # Las reglas mandan: el LLM solo busca los campos que ellas no encontraron.
         faltantes = [c for c in template.claves if not base["elementos"].get(c)]
         if ctx.llm.available and faltantes:
             self.use_tool(ctx, "llm_interpretacion")
             try:
-                base["elementos"].update(self._llm(text, faltantes, ctx))
+                base["elementos"].update(self._llm(text, template, faltantes, ctx, descartados))
                 modo = "reglas+llm_verificado"
             except (LLMError, ValidationError, ValueError, TypeError, KeyError) as exc:
                 ctx.recorder.error_message = f"LLM descartado ({type(exc).__name__}); se usan solo reglas"
                 modo = "reglas (llm falló)"
         out = InterpretationOutput(es_solicitud=True, elementos=base["elementos"],
-                                   fechas_relativas=base["fechas_relativas"], modo=modo)
+                                   fechas_relativas=base["fechas_relativas"], modo=modo,
+                                   descartados_llm=descartados)
         return out.model_dump()
 
-    def _llm(self, text: str, campos: list[str], ctx: AgentContext) -> dict[str, list[dict]]:
+    def _llm(self, text: str, template, campos: list[str], ctx: AgentContext,
+             descartados: list[dict]) -> dict[str, list[dict]]:
         prompt = self.system_prompt.format(campos=", ".join(campos))
         data = ctx.llm.extract_json(ctx.llm.complete(prompt, text))
         if not isinstance(data, dict) or not isinstance(data.get("elementos"), list):
@@ -70,7 +73,13 @@ class InterpretationAgent(BaseAgent):
             # Anti-alucinación: la evidencia debe existir literalmente en la solicitud.
             if len(ev) < 4 or norm(ev) not in ntext:
                 continue
-            el = Elemento(campo=campo, valor=str(item.get("valor", "")).strip() or ev, evidencia=ev, metodo="llm")
+            # La cita existe, pero además tiene que corresponder al campo; si no, el campo queda como pregunta.
+            valor = str(item.get("valor", "")).strip() or ev
+            motivo, valor = check_llm_value(template.get(campo), valor, ev)
+            if motivo:
+                descartados.append({"campo": campo, "valor": valor, "evidencia": ev, "motivo": motivo})
+                continue
+            el = Elemento(campo=campo, valor=valor, evidencia=ev, metodo="llm")
             if campo == "fuentes_datos":
                 ok, motivo = assess_source(el.valor)
                 el.ambiguo, el.nota = not ok, ("" if ok else motivo)

@@ -13,7 +13,7 @@
 ## Agentes
 4. **Sin LLM por defecto.** La interpretación usa reglas y patrones (encabezados, marcadores, catálogo de fuentes). Rinde
    bien en correos y documentos con estructura razonable; en transcripciones desordenadas (p. ej. SOL-02) detecta menos
-   campos y por eso pregunta más. Con LLM, este solo busca los campos que las reglas no encontraron, y solo se acepta lo que trae evidencia literal.
+   campos y por eso pregunta más. Con LLM, este solo busca los campos que las reglas no encontraron, y solo se acepta lo que trae evidencia literal. Además, la frecuencia, el periodo, la prioridad y las variables se verifican con reglas (`check_llm_value`), y lo descartado queda en la bitácora (`descartados_llm`). Los campos de texto libre, como criterios de aceptación o restricciones, no se pueden verificar así: con `anthropic/claude-haiku-5.5` el LLM llega a poner ahí entregables, periodos o fechas.
 5. La llamada real al LLM se probó con OpenRouter y `anthropic/claude-haiku-5.5` sobre las 10 solicitudes de ejemplo. Las pruebas automáticas usan un transporte simulado.
 6. La detección de inyección y de intenciones fuera de rol funciona por patrones y no es exhaustiva. La garantía de
    fondo es estructural: los agentes no escriben y `TaskService` rechaza actores-agente.

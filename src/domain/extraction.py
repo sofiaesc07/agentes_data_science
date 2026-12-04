@@ -9,7 +9,7 @@ import re
 from datetime import date
 
 from src.domain.sources import OBJECTS, assess_source, mentions_source, norm, vague_phrase
-from src.domain.template import Template
+from src.domain.template import Template, TemplateField
 
 MONTHS = {"enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8,
           "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
@@ -251,3 +251,26 @@ def extract(text: str, template: Template) -> dict:
             out.append(e)
         elementos[k] = out
     return {"elementos": elementos, "fechas_relativas": fechas_relativas, "es_solicitud": is_business_request(text)}
+
+
+def check_llm_value(campo: TemplateField, valor: str, evidencia: str) -> tuple[str | None, str]:
+    """Verifica que lo que propone el LLM corresponda al campo. Devuelve (motivo de rechazo, valor final)."""
+    nv, ne = norm(valor), norm(evidencia)
+    if campo.clave == "frecuencia_entrega":
+        label = next((label for label, pat in FREQ_PATTERNS if re.search(pat, ne)), None)
+        if label is None:
+            return "la cita no menciona una frecuencia de entrega", valor
+        return None, label
+    if campo.clave == "periodo_analisis" and not any(p.search(ne) for p in PERIOD_PATTERNS):
+        return "la cita no describe un periodo de datos", valor
+    if campo.tipo == "opcion":
+        opcion = next((o for o in campo.opciones if re.search(rf"\b{re.escape(norm(o))}\b", ne)), None)
+        if opcion is None:
+            return f"la cita no dice ninguna de las opciones ({', '.join(campo.opciones)})", valor
+        return None, opcion
+    if campo.clave == "variables_requeridas":
+        if mentions_source(nv):
+            return "es una fuente de datos, no una variable", valor
+        if vague_phrase(evidencia):
+            return "la cita no nombra variables concretas", valor
+    return None, valor

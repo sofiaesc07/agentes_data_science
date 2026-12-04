@@ -3,8 +3,8 @@ usan reglas deterministas. La salida del LLM SIEMPRE se valida con Pydantic y co
 comprobaciones contra el texto fuente antes de usarse.
 
 Proveedores: anthropic | openai | openrouter (API HTTP oficial). Solo librería estándar (urllib).
-NOTA: la llamada real no se ejecutó en el desarrollo (no había clave); está cubierta
-por pruebas con transporte simulado.
+Probado con OpenRouter y anthropic/claude-haiku-5.5 sobre las 10 solicitudes de ejemplo;
+las pruebas usan un transporte simulado.
 """
 
 from __future__ import annotations

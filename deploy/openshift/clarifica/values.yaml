@@ -1,0 +1,21 @@
+# Repositorio y rama que OpenShift construye con el Containerfile.
+git:
+  uri: https://github.com/sofiaesc07/agentes_data_science.git
+  ref: develop
+
+# Espejo de Docker Hub sin límite de descargas anónimas, compartido por todo el clúster.
+baseImages:
+  node: mirror.gcr.io/library/node:22-alpine
+  python: mirror.gcr.io/library/python:3.12-slim
+
+# Secret con las variables del .env (LLM, código de acceso). Se crea aparte: ver README.md.
+envSecret: clarifica-env
+
+storage: 1Gi
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 768Mi

@@ -1,0 +1,90 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-data
+  labels: {{- include "clarifica.labels" . | nindent 4 }}
+  annotations:
+    # La base SQLite sobrevive a un helm uninstall; se borra a mano si se quiere empezar de cero.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.storage }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "clarifica.labels" . | nindent 4 }}
+  annotations:
+    # Cada build nuevo del ImageStream reinicia la app con la imagen nueva.
+    image.openshift.io/triggers: >-
+      [{"from":{"kind":"ImageStreamTag","name":"{{ .Release.Name }}:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"clarifica\")].image"}]
+spec:
+  replicas: 1
+  # SQLite en un volumen ReadWriteOnce: nunca dos pods a la vez.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- include "clarifica.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "clarifica.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: clarifica
+          image: {{ .Release.Name }}:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: {{ .Values.envSecret }}
+          env:
+            - name: DATABASE_URL
+              value: sqlite:////app/data/app.db
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "clarifica.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "clarifica.labels" . | nindent 4 }}
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "clarifica.labels" . | nindent 4 }}
+spec:
+  to:
+    kind: Service
+    name: {{ .Release.Name }}
+  port:
+    targetPort: 8000
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

@@ -1,0 +1,33 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "clarifica.labels" . | nindent 4 }}
+spec:
+  lookupPolicy:
+    local: true
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "clarifica.labels" . | nindent 4 }}
+spec:
+  source:
+    git:
+      uri: {{ .Values.git.uri }}
+      ref: {{ .Values.git.ref }}
+  strategy:
+    dockerStrategy:
+      dockerfilePath: Containerfile
+      buildArgs:
+        - name: NODE_IMAGE
+          value: {{ .Values.baseImages.node }}
+        - name: PYTHON_IMAGE
+          value: {{ .Values.baseImages.python }}
+  output:
+    to:
+      kind: ImageStreamTag
+      name: {{ .Release.Name }}:latest
+  triggers:
+    - type: ConfigChange

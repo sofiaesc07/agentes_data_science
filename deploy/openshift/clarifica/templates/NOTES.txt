@@ -1,0 +1,10 @@
+Clarifica ({{ .Release.Name }}) quedó instalada en {{ .Release.Namespace }}.
+
+La primera vez OpenShift construye la imagen desde {{ .Values.git.uri }} ({{ .Values.git.ref }}):
+  oc logs -f bc/{{ .Release.Name }}
+
+Para construir de nuevo con lo último de la rama:
+  oc start-build {{ .Release.Name }} --follow
+
+Dirección pública:
+  oc get route {{ .Release.Name }} -o jsonpath='https://{.spec.host}{"\n"}'

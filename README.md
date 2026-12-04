@@ -92,7 +92,7 @@ y código de acceso opcional (`APP_ACCESS_CODE`).
 | `DATABASE_URL` | `sqlite:///data/app.db` (local) o `postgresql://…` (nube) |
 | `APP_ACCESS_CODE` | Código para entrar (obligatorio si se publica) |
 | `GOOGLE_CALENDAR_ENABLED`, `GOOGLE_AUTH_MODE`, `GOOGLE_CALENDAR_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE` / `_JSON` | Google Calendar |
-| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM opcional para el Agente 1 (si no se configura, usa reglas) |
+| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM opcional para el Agente 1 (`openrouter`, `anthropic` u `openai`; si no se configura, usa reglas) |
 
 ## Documentación
 

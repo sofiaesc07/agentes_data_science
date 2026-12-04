@@ -88,7 +88,8 @@ class Question(BaseModel):
 
 class ValidationIssue(BaseModel):
     campo: str
-    tipo: Literal["faltante", "vago", "contradiccion", "ambiguo", "no_medible", "fecha_incoherente"]
+    tipo: Literal["faltante", "vago", "contradiccion", "ambiguo", "no_medible", "fecha_incoherente",
+                  "por_confirmar"]
     severidad: Literal["error", "advertencia"]
     mensaje: str
 

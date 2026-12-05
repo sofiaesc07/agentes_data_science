@@ -32,5 +32,5 @@ export const OUTCOME_VARIANT: Record<string, "success" | "destructive" | "warnin
 export const ACTION_LABEL: Record<string, string> = {
   registrar_pendientes: "Registrar pendientes con recordatorio", programar_recordatorio: "Programar recordatorio",
   reprogramar_recordatorio: "Reprogramar recordatorio", solicitar_actualizacion_estado: "Solicitar actualización de estado",
-  solicitar_informacion: "Solicitar información",
+  solicitar_informacion: "Solicitar información", registrar_respuesta: "Registrar respuesta del solicitante",
 };

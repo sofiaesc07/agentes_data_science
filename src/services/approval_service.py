@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from src.config import Settings
 from src.db import Database
@@ -14,6 +15,9 @@ from src.schemas import TaskCreate, TaskEdit
 from src.services import calendar_ics, own_calendar
 from src.services.google_calendar import GoogleCalendarService
 from src.services.task_service import TaskService
+
+if TYPE_CHECKING:
+    from src.services.request_service import RequestService
 
 
 @dataclass
@@ -29,7 +33,8 @@ class ProposalNotPendingError(Exception):
 
 class ApprovalService:
     def __init__(self, db: Database, audit: AuditRepository, tasks: TaskService, settings: Settings,
-                 google: GoogleCalendarService | None = None):
+                 google: GoogleCalendarService | None = None, requests: RequestService | None = None):
+        self.requests = requests
         self.db = db
         self.audit = audit
         self.tasks = tasks
@@ -128,6 +133,12 @@ class ApprovalService:
                                    f"Detalle: {texto}")
             return ApprovalOutcome(True, "Solicitud registrada como comentario. No se envió ninguna notificación "
                                          "externa ni se cambió el estado.", task_id)
+        if action == "registrar_respuesta":
+            # La persona puede corregir la respuesta antes de aprobarla.
+            respuesta = (overrides.get("respuesta") or payload["respuesta"]).strip()
+            self.requests.answer_question(task_id, respuesta, actor)
+            return ApprovalOutcome(True, "Respuesta registrada: la pregunta quedó completada y su campo confirmado.",
+                                   task_id)
         raise ValueError(f"Tipo de propuesta desconocido: {action}")
 
     def export_ics(self, task_id: str, actor: str, cid: str | None = None) -> str:

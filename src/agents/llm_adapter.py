@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 import re
-import urllib.error
 import urllib.request
 from collections.abc import Callable
 
@@ -93,7 +92,8 @@ class LLMAdapter:
                 if not choice["message"].get("content"):
                     raise LLMError(f"Respuesta vacía (finish_reason={choice.get('finish_reason')})")
                 return choice["message"]["content"]
-        except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
+        # OSError cubre URLError, TimeoutError y los cortes de conexión (ConnectionResetError).
+        except (OSError, KeyError, ValueError) as exc:
             raise LLMError(f"Fallo del proveedor LLM: {type(exc).__name__}") from exc
         raise LLMError(f"Proveedor LLM no soportado: {p}")
 

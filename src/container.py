@@ -38,4 +38,4 @@ def build_container(settings: Settings | None = None, db_url: str | None = None,
     google = GoogleCalendarService(db, audit, settings, google_factory)
     requests = RequestService(db, audit, tasks)
     return Container(settings, db, audit, tasks, Orchestrator(db, audit, settings, llm, requests=requests), google,
-                     ApprovalService(db, audit, tasks, settings, google), ImpactService(db, audit), requests)
+                     ApprovalService(db, audit, tasks, settings, google, requests), ImpactService(db, audit), requests)

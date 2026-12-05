@@ -56,11 +56,14 @@ POLICIES: dict[str, AgentPolicy] = {
     ),
     "agente_4_seguimiento": AgentPolicy(
         name="agente_4_seguimiento",
-        allowed_actions=frozenset({"planificar_seguimiento", "revisar_seguimiento", "consultar_estado"}),
+        allowed_actions=frozenset({"planificar_seguimiento", "revisar_seguimiento", "consultar_estado",
+                                   "leer_respuesta"}),
         allowed_tools=frozenset({"sqlite.tasks.read", "sqlite.history.read", "sqlite.calendar_links.read",
-                                 "calendario_propio.read", "buscador_horarios", "reglas_vencimiento", "llm_resumen"}),
+                                 "calendario_propio.read", "buscador_horarios", "reglas_vencimiento", "llm_resumen",
+                                 "llm_respuestas"}),
         allowed_proposals=frozenset({"registrar_pendientes", "programar_recordatorio", "reprogramar_recordatorio",
-                                     "solicitar_actualizacion_estado", "solicitar_informacion"}),
+                                     "solicitar_actualizacion_estado", "solicitar_informacion",
+                                     "registrar_respuesta"}),
     ),
 }
 

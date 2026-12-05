@@ -78,6 +78,8 @@ denegación queda en la bitácora.
 2. La API valida la transición, guarda el estado y anota en `task_status_history` el autor, la hora, el origen y el
    motivo.
 3. El Agente 4 lee esos estados reales y detecta vencidos, bloqueos y faltantes. **Solo propone**.
+4. Si se pega la respuesta del solicitante en **Aclaraciones**, el Agente 4 propone qué pregunta contesta cada parte,
+   con la cita exacta. Al aprobarla se registra la respuesta como en el paso 1.
 
 Google Calendar es una **proyección**: un evento nunca confirma que una tarea se completó, y moverlo o borrarlo en
 Google no cambia nada en Clarifica.

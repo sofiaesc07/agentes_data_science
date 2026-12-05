@@ -59,11 +59,14 @@ export default function ProjectDetailPage() {
   const [task, setTask] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [roundMsg, setRoundMsg] = useState("");
+  const [reply, setReply] = useState("");
   const [accept, setAccept] = useState(false);
   const [meta, setMeta] = useState<{ title: string; requester: string } | null>(null);
   const process = useMutation({ mutationFn: () => api.post<AgentResult>(`/api/projects/${id}/process`), onSuccess: (r) => { setResult(r); inv(); }, onError: (e: Error) => toast.error(e.message) });
   const approveProposal = useMutation({ mutationFn: (pid: string) => api.post<any>(`/api/proposals/${pid}/approve`, {}), onSuccess: (r) => { (r.ok ? toast.success : toast.error)(r.message); inv(); }, onError: (e: Error) => toast.error(e.message) });
   const round = useMutation({ mutationFn: () => api.post<any>(`/api/projects/${id}/rounds`, { task_ids: selected }), onSuccess: (r) => { setRoundMsg(r.message_text); setSelected([]); toast.success(`Ronda ${r.number} registrada`); inv(); }, onError: (e: Error) => toast.error(e.message) });
+  const readReply = useMutation({ mutationFn: () => api.post<AgentResult>(`/api/projects/${id}/reply`, { text: reply }), onSuccess: (r) => { if (r.outcome === "ok") { toast.success(r.data?.message ?? r.message); setReply(""); } else toast.error(r.message); inv(); }, onError: (e: Error) => toast.error(e.message) });
+  const rejectProposal = useMutation({ mutationFn: (pid: string) => api.post(`/api/proposals/${pid}/reject`, { note: "La respuesta propuesta no era correcta" }), onSuccess: () => { toast.success("Propuesta rechazada"); inv(); }, onError: (e: Error) => toast.error(e.message) });
   const approve = useMutation({ mutationFn: (v: number) => api.post(`/api/projects/${id}/approve`, { version: v, accept_pending: accept }), onSuccess: () => { toast.success("Ficha aprobada"); inv(); }, onError: (e: Error) => toast.error(e.message) });
   const saveMeta = useMutation({ mutationFn: (body: any) => api.patch(`/api/projects/${id}`, body), onSuccess: () => { toast.success("Proyecto actualizado"); setMeta(null); inv(); }, onError: (e: Error) => toast.error(e.message) });
 
@@ -74,6 +77,8 @@ export default function ProjectDetailPage() {
   const closed = ["aprobada", "cancelada"].includes(p.status);
   const openQuestions = p.tasks.filter((t) => t.kind === "pregunta" && t.status === "pendiente");
   const planProposal = p.proposals.find((x) => x.action_type === "registrar_pendientes");
+  const replyProposals = p.proposals.filter((x) => x.action_type === "registrar_respuesta");
+  const unanswered = p.tasks.some((t) => t.kind === "pregunta" && ["pendiente", "en_progreso"].includes(t.status));
   return (
     <>
       <Link to="/proyectos" className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" /> Proyectos</Link>
@@ -162,6 +167,20 @@ export default function ProjectDetailPage() {
                 {p.rounds.length === 0 && <p className="text-sm text-muted-foreground">Sin rondas.</p>}
                 {p.rounds.map((r) => <div key={r.id} className="rounded-lg border p-3"><p className="text-sm font-medium">Ronda {r.number}</p><p className="text-xs text-muted-foreground">{r.sent_by} · {fmtDateTime(r.sent_at_utc)} · {r.task_ids.length} preguntas</p></div>)}
                 {p.tasks.filter((t) => t.kind === "pregunta" && t.status === "en_progreso").map((t) => <button key={t.id} onClick={() => setTask(t.id)} className="flex w-full items-center justify-between rounded-lg bg-blue-500/5 px-3 py-2 text-left text-sm hover:bg-blue-500/10"><span className="truncate">{t.title.replace(/^Pregunta:\s*/, "")}</span><span className="ml-2 shrink-0 text-xs text-primary">Responder →</span></button>)}
+              </CardContent></Card>
+            <Card className="lg:col-span-2"><CardHeader><CardTitle>Respuesta del solicitante</CardTitle><CardDescription>Pegue la respuesta tal como llegó. El Agente 4 propone qué pregunta contesta cada parte, con la cita exacta; nada se registra hasta que usted lo apruebe.</CardDescription></CardHeader>
+              <CardContent className="space-y-3">
+                <Textarea rows={5} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Texto del correo o de la nota de la llamada" disabled={!unanswered} />
+                <Button size="sm" disabled={!unanswered || reply.trim().length < 2 || readReply.isPending} onClick={() => readReply.mutate()}>{readReply.isPending ? <Spinner /> : <MessagesSquare />} Leer con el Agente 4</Button>
+                {!unanswered && <p className="text-sm text-muted-foreground">No hay preguntas abiertas en este proyecto.</p>}
+                {replyProposals.map((x) => (
+                  <div key={x.id} className="rounded-lg border p-3">
+                    <p className="text-sm font-medium">{x.payload.pregunta}</p>
+                    <p className="mt-1 text-sm">{x.payload.respuesta}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Cita: «{x.payload.evidencia}»</p>
+                    <div className="mt-2 flex gap-2"><Button size="sm" variant="outline" disabled={rejectProposal.isPending} onClick={() => rejectProposal.mutate(x.id)}>Rechazar</Button><Button size="sm" disabled={approveProposal.isPending} onClick={() => approveProposal.mutate(x.id)}><CheckCircle2 /> Aprobar respuesta</Button></div>
+                  </div>
+                ))}
               </CardContent></Card>
           </div>
         </TabsContent>

@@ -26,6 +26,9 @@ class Settings:
     llm_provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "none").lower())
     llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", ""))
     llm_api_key: str = field(default_factory=lambda: os.getenv("LLM_API_KEY", ""))
+    transcription_model: str = field(
+        default_factory=lambda: os.getenv("TRANSCRIPTION_MODEL", "openai/whisper-large-v3-turbo")
+    )
     google_enabled: bool = field(default_factory=lambda: _bool("GOOGLE_CALENDAR_ENABLED"))
     google_credentials_file: str = field(
         default_factory=lambda: os.getenv("GOOGLE_CREDENTIALS_FILE", str(Path.home() / ".dsaw_agentes" / "credentials.json"))

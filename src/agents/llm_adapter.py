@@ -29,7 +29,8 @@ def _http_post(url: str, headers: dict, body: dict) -> dict:
     # Las URL son las constantes de cada proveedor, nunca un dato de la solicitud.
     data = json.dumps(body).encode()
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")  # noqa: S310
-    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
+    # 120 s alcanza para transcribir reuniones de varios minutos.
+    with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310
         return json.loads(resp.read().decode())
 
 
@@ -96,6 +97,35 @@ class LLMAdapter:
         except (OSError, KeyError, ValueError) as exc:
             raise LLMError(f"Fallo del proveedor LLM: {type(exc).__name__}") from exc
         raise LLMError(f"Proveedor LLM no soportado: {p}")
+
+    def transcribe(self, audio_b64: str, fmt: str) -> dict:
+        """Transcribe una grabación con OpenRouter. Devuelve el texto, los segundos y el costo."""
+        if not (self.available and self.settings.llm_provider == "openrouter"):
+            raise LLMError("la transcripción requiere el LLM por OpenRouter")
+        try:
+            data = self.transport(
+                "https://openrouter.ai/api/v1/audio/transcriptions",
+                {
+                    "Authorization": f"Bearer {self.settings.llm_api_key}",
+                    "Content-Type": "application/json",
+                },
+                {
+                    "model": self.settings.transcription_model,
+                    "input_audio": {"data": audio_b64, "format": fmt},
+                    "language": "es",
+                },
+            )
+            self.last_usage = data.get("usage", {})
+            text = data["text"].strip()
+        except (OSError, KeyError, ValueError, AttributeError) as exc:
+            raise LLMError(f"Fallo de la transcripción: {type(exc).__name__}") from exc
+        if not text:
+            raise LLMError("la transcripción salió vacía")
+        return {
+            "text": text,
+            "seconds": self.last_usage.get("seconds"),
+            "cost": self.last_usage.get("cost"),
+        }
 
     @staticmethod
     def extract_json(text: str | None):

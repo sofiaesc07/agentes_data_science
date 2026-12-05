@@ -96,14 +96,14 @@ y código de acceso opcional (`APP_ACCESS_CODE`).
 | `DATABASE_URL` | `sqlite:///data/app.db` (local) o `postgresql://…` (nube) |
 | `APP_ACCESS_CODE` | Código para entrar (obligatorio si se publica) |
 | `GOOGLE_CALENDAR_ENABLED`, `GOOGLE_AUTH_MODE`, `GOOGLE_CALENDAR_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE` / `_JSON` | Google Calendar |
-| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM opcional para el Agente 1 (`openrouter`, `anthropic` u `openai`; si no se configura, usa reglas) |
+| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM del Agente 1 y del resumen del Agente 4 (`openrouter`, `anthropic` u `openai`); sin él, solo reglas |
 
 ## Documentación
 
 - [Google Calendar](docs/GOOGLE_CALENDAR.md) · [Publicar gratis](docs/DEPLOY.md) · [Arquitectura](docs/architecture.md)
 - [Hoja de ruta: lo que falta](ROADMAP.md) · [Cómo contribuir](CONTRIBUTING.md) · [Limitaciones](docs/LIMITATIONS.md)
 - Curso: [ejecuciones de evaluación](docs/EVALUACION.md) · [trazabilidad](docs/REQUIREMENTS_TRACEABILITY.md) · [guion de demo](docs/DEMO_SCRIPT.md) ·
-  [pitch](docs/PITCH_OUTLINE.md) · [borrador de informe](docs/FINAL_REPORT_DRAFT.md) · [costos](docs/COST_MODEL.md)
+  [pitch](docs/PITCH_OUTLINE.md) · [costos](docs/COST_MODEL.md)
 
 ## Seguridad
 

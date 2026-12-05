@@ -1,5 +1,5 @@
 flowchart LR
-    U([Persona usuaria<br/>Streamlit]) -->|correo / transcripción / documento| REQ[(requests)]
+    U([Persona usuaria<br/>React + FastAPI]) -->|correo / transcripción / documento| REQ[(requests)]
     U -->|Procesar| ORQ
 
     subgraph ORQ[Orquestador + gobernanza en código]
@@ -13,7 +13,9 @@ flowchart LR
 
     Y[(Plantilla .yaml)] --> A1 & A2 & A3
     CAT[(Catálogo de fuentes<br/>ERP · CRM · POS · WMS · Excel)] --> A2
-    LLM[(LLM opcional<br/>evidencia literal verificada)] -.-> A1
+    LLM[(LLM por OpenRouter<br/>solo campos faltantes<br/>cita literal + reglas por campo)] -.-> A1
+    A1 -.->|propuestas no verificadas| PC[Por confirmar:<br/>pregunta ¿Es correcto?]
+    PC -.-> A2
 
     A3 -->|borrador de ficha vN| SV[(spec_versions)]
     A4 -->|propuesta registrar_pendientes| PA[(proposed_actions)]
@@ -21,7 +23,7 @@ flowchart LR
     H -->|aprobar| T[(tasks · pendientes)]
     H -->|aprobar| CAL[(calendar_events<br/>calendario propio<br/>sin traslapes)]
     CAL --> ICS[Exportación .ics]
-    CAL -.opcional.-> GC[Google Calendar OAuth]
+    CAL -.opcional.-> GC[Google Calendar<br/>cuenta de servicio]
 
     U -->|registrar ronda enviada| T
     U -->|registrar respuesta del solicitante| T

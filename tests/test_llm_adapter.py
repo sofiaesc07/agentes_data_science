@@ -53,3 +53,13 @@ def test_openrouter_con_error_en_la_respuesta_lanza_llmerror(settings):
 
     with pytest.raises(LLMError, match="KeyError"):
         llm.complete("sistema", "solicitud")
+
+
+def test_corte_de_conexion_lanza_llmerror(settings):
+    def transporte(url, headers, body):
+        raise ConnectionResetError(10054, "conexión interrumpida por el host remoto")
+
+    s = replace(settings, llm_provider="openrouter", llm_api_key="sk-or-prueba", llm_model="m")
+
+    with pytest.raises(LLMError, match="ConnectionResetError"):
+        LLMAdapter(s, transport=transporte).complete("sistema", "solicitud")

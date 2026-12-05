@@ -1,9 +1,9 @@
 # Las mismas herramientas en local (tools/verificar.py) y en CI
 actionlint-py==1.7.12.25
-coverage==7.17.4
+coverage==7.18.0
 # Cliente de MLflow para scripts/comparar_modelos.py
 mlflow-skinny==3.18.0
 pip-audit==2.10.1
 ruff==0.17.6
 # OPCIONAL: capturas automáticas de la app en ejecución
-playwright>=1.45
+playwright>=1.65.3

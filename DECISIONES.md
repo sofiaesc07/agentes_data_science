@@ -48,3 +48,27 @@ en `compose.yaml` y los datos son del grupo 0 con `g=u` para correr con un UID a
 
 **Justificación:** Podman y Docker construyen el mismo `Containerfile` y el mismo `compose.yaml`, lo que se verificó con
 los dos. Podman ignora `HEALTHCHECK` en imágenes OCI, por eso el healthcheck está en compose.
+
+## D-003: modelo del LLM
+
+**Fecha:** 2026-12-04
+
+**Contexto:** el hackathon pide justificar el modelo con evidencia. Se compararon cuatro modelos de OpenRouter con el
+flujo completo sobre las 10 solicitudes de ejemplo (`docs/COMPARACION_MODELOS.md`, registrado en MLflow).
+
+**Decisión:** se mantiene `anthropic/claude-haiku-5.5`, sin razonamiento extendido.
+
+**Alternativas:**
+
+| Alternativa | A favor | En contra |
+|---|---|---|
+| `anthropic/claude-haiku-5.5` (elegida) | Más propuestas para confirmar (33) y 10 preguntas convertidas en confirmaciones | La mayor proporción descartada (33 %) |
+| `deepseek/deepseek-v4-flash` | Un tercio del costo y 30 % descartado | Menos propuestas (21); el proveedor y su política de datos pesan si se usan datos reales |
+| `google/gemini-3.1-flash-lite` | El más rápido (1.46 s) | El más caro de los tres y menos confirmaciones (7) |
+| `anthropic/claude-sonnet-5.5` | Modelo más capaz | Exige razonamiento y el agente lo desactiva; falló en las 10 |
+
+**Justificación:** la cobertura no cambia entre modelos, porque lo no verificado no cuenta, y el costo de los tres es
+menor a US$0.01 por las 10 solicitudes. Lo que decide es cuánto le ahorra al solicitante: Haiku convierte tantas
+preguntas en confirmaciones como DeepSeek y propone más. Si la sesión de evaluación muestra que sus propuestas se
+corrigen más que las de DeepSeek, se cambia `LLM_MODEL` y se vuelve a medir.
+

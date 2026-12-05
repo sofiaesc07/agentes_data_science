@@ -11,7 +11,7 @@ tzdata>=2026.6   # zona America/Guatemala en Windows
 PyYAML>=6.0.4
 # Google Calendar (cuenta de servicio u OAuth)
 google-api-python-client>=2.202.0
-google-auth>=2.63.1
+google-auth>=2.63.2
 google-auth-oauthlib>=1.5.0
 google-auth-httplib2>=0.4.4
 # Postgres opcional (Neon/Supabase/Render): DATABASE_URL=postgresql://...

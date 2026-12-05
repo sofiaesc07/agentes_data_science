@@ -36,9 +36,11 @@
 
 Persistencia (`test_01`), historial (`test_02`), transición inválida (`test_03`), zonas horarias (`test_13`, `test_13b`),
 recarga del dashboard (`test_14`, UI), ICS (`test_09`), Google mock sin duplicados ni falso éxito (`test_10`, `test_11`),
-sugerencia no aprobada sin efectos (`test_nada_se_crea_sin_aprobacion`). Total: **104 pruebas**.
+sugerencia no aprobada sin efectos (`test_nada_se_crea_sin_aprobacion`). LLM: proveedor OpenRouter y respuesta vacía
+(`tests/test_llm_adapter.py`), verificación por campo, propuestas por confirmar que no cuentan en la cobertura
+(`tests/test_verificacion_llm.py`). Total: **155 pruebas**.
 
 ## E. Pendiente del equipo
 
-Nombres, carnés y dueño de la tarea · línea base real de 10 casos · contribuciones · declaración de IA · URL del
-repositorio · decisión sobre el LLM (proveedor/modelo y costo).
+Resultados de las 10 ejecuciones de evaluación (`docs/EVALUACION.md`) · contribuciones y uso de IA de cada
+integrante · prueba real de Google Calendar o declararla como pendiente.

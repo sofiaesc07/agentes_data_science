@@ -4,6 +4,9 @@ Clarifica convierte solicitudes de negocio (correos, reuniones, documentos) en *
 proyecto de Data Science. Pregunta solo lo que falta y da **seguimiento** a cada pendiente con recordatorios en
 **Google Calendar**.
 
+Si la reunión solo está grabada, **Nuevo proyecto** transcribe el audio (Whisper por OpenRouter) y deja el texto para
+revisarlo antes de registrar la solicitud.
+
 Cuatro agentes trabajan en cadena (**Interpretación → Validación → Especificación → Seguimiento**) y se pasan JSON con
 un esquema definido. Una persona aprueba todo lo que cambia datos, y cada ejecución queda en una bitácora auditable.
 
@@ -78,6 +81,8 @@ denegación queda en la bitácora.
 2. La API valida la transición, guarda el estado y anota en `task_status_history` el autor, la hora, el origen y el
    motivo.
 3. El Agente 4 lee esos estados reales y detecta vencidos, bloqueos y faltantes. **Solo propone**.
+4. Si se pega la respuesta del solicitante en **Aclaraciones**, el Agente 4 propone qué pregunta contesta cada parte,
+   con la cita exacta. Al aprobarla se registra la respuesta como en el paso 1.
 
 Google Calendar es una **proyección**: un evento nunca confirma que una tarea se completó, y moverlo o borrarlo en
 Google no cambia nada en Clarifica.
@@ -96,14 +101,14 @@ y código de acceso opcional (`APP_ACCESS_CODE`).
 | `DATABASE_URL` | `sqlite:///data/app.db` (local) o `postgresql://…` (nube) |
 | `APP_ACCESS_CODE` | Código para entrar (obligatorio si se publica) |
 | `GOOGLE_CALENDAR_ENABLED`, `GOOGLE_AUTH_MODE`, `GOOGLE_CALENDAR_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE` / `_JSON` | Google Calendar |
-| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM opcional para el Agente 1 (`openrouter`, `anthropic` u `openai`; si no se configura, usa reglas) |
+| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM del Agente 1 y del resumen del Agente 4 (`openrouter`, `anthropic` u `openai`); sin él, solo reglas |
 
 ## Documentación
 
 - [Google Calendar](docs/GOOGLE_CALENDAR.md) · [Publicar gratis](docs/DEPLOY.md) · [Arquitectura](docs/architecture.md)
 - [Hoja de ruta: lo que falta](ROADMAP.md) · [Cómo contribuir](CONTRIBUTING.md) · [Limitaciones](docs/LIMITATIONS.md)
 - Curso: [ejecuciones de evaluación](docs/EVALUACION.md) · [trazabilidad](docs/REQUIREMENTS_TRACEABILITY.md) · [guion de demo](docs/DEMO_SCRIPT.md) ·
-  [pitch](docs/PITCH_OUTLINE.md) · [borrador de informe](docs/FINAL_REPORT_DRAFT.md) · [costos](docs/COST_MODEL.md)
+  [pitch](docs/PITCH_OUTLINE.md) · [costos](docs/COST_MODEL.md)
 
 ## Seguridad
 

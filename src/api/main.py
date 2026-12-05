@@ -10,7 +10,7 @@ import json
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request as FRequest
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
 
 from src.agents import governance
+from src.agents.llm_adapter import LLMError
 from src.agents.agent_3 import spec_to_markdown
 from src.api import serializers as S
 from src.config import BASE_DIR
@@ -70,6 +71,16 @@ class RoundIn(BaseModel):
 
 class AnswerIn(BaseModel):
     answer: str
+
+
+class AudioIn(BaseModel):
+    format: Literal["wav", "mp3", "m4a", "ogg", "webm", "flac", "aac"]
+    # Base64 de hasta unos 25 MB de audio.
+    data: str = Field(min_length=100, max_length=35_000_000)
+
+
+class ReplyIn(BaseModel):
+    text: str = Field(min_length=2, max_length=8000)
 
 
 class TaskIn(BaseModel):
@@ -296,6 +307,25 @@ def create_app(container: Container | None = None) -> FastAPI:
         r = ct.requests.approve_spec(rid, body.version, u, body.accept_pending)
         autosync(ct, u)
         return S.request(r)
+
+    @app.post("/api/transcribe")
+    def transcribe(body: AudioIn, u: str = Depends(user), ct: Container = Depends(c)):
+        entrada = {"formato": body.format, "actor": u}
+        try:
+            out = ct.orchestrator.llm.transcribe(body.data, body.format)
+        except LLMError as e:
+            ct.audit.record("servicio_transcripcion", "transcribir_audio", "error", entrada, str(e),
+                            ["openrouter.audio"], error=str(e))
+            raise HTTPException(503, f"No se pudo transcribir ({e}). Pegue el texto a mano.") from e
+        ct.audit.record("servicio_transcripcion", "transcribir_audio", "ok", entrada,
+                        {"segundos": out["seconds"], "costo": out["cost"], "texto": out["text"][:300]},
+                        ["openrouter.audio"])
+        return out
+
+    @app.post("/api/projects/{rid}/reply")
+    def read_reply(rid: str, body: ReplyIn, u: str = Depends(user), ct: Container = Depends(c)):
+        ct.requests.get(rid)
+        return ct.orchestrator.read_reply(rid, body.text, u).model_dump()
 
     @app.post("/api/projects/{rid}/rounds")
     def record_round(rid: str, body: RoundIn, u: str = Depends(user), ct: Container = Depends(c)):

@@ -13,7 +13,10 @@ include = [
     "tests/test_flujo_git.py",
     "tests/test_llm_adapter.py",
     "tests/test_verificacion_llm.py",
+    "tests/test_respuestas_agente4.py",
+    "tests/test_transcripcion.py",
     "src/agents/llm_adapter.py",
+    "scripts/comparar_modelos.py",
 ]
 
 [tool.ruff.lint]

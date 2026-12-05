@@ -17,6 +17,8 @@ include = [
     "tests/test_transcripcion.py",
     "src/agents/llm_adapter.py",
     "scripts/comparar_modelos.py",
+    "src/domain/referencia.py",
+    "tests/test_referencia.py",
 ]
 
 [tool.ruff.lint]

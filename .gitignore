@@ -48,3 +48,13 @@ secrets/*
 
 # Copias de trabajo de otras ramas (git worktree)
 .worktrees/
+
+# Documento final: carnés y archivos de compilación de LaTeX
+docs/documento_final/datos_portada.tex
+docs/documento_final/*.aux
+docs/documento_final/*.log
+docs/documento_final/*.out
+docs/documento_final/*.fls
+docs/documento_final/*.fdb_latexmk
+docs/documento_final/*.synctex.gz
+docs/documento_final/*.pdf

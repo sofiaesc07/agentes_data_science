@@ -107,6 +107,7 @@ y código de acceso opcional (`APP_ACCESS_CODE`).
 
 - [Google Calendar](docs/GOOGLE_CALENDAR.md) · [Publicar gratis](docs/DEPLOY.md) · [Arquitectura](docs/architecture.md)
 - [Hoja de ruta: lo que falta](ROADMAP.md) · [Cómo contribuir](CONTRIBUTING.md) · [Limitaciones](docs/LIMITATIONS.md)
+- Estado y pendientes del equipo: [traspaso](docs/TRASPASO.md) · [documento final (LaTeX)](docs/documento_final/)
 - Curso: [ejecuciones de evaluación](docs/EVALUACION.md) · [trazabilidad](docs/REQUIREMENTS_TRACEABILITY.md) · [guion de demo](docs/DEMO_SCRIPT.md) ·
   [pitch](docs/PITCH_OUTLINE.md) · [costos](docs/COST_MODEL.md)
 

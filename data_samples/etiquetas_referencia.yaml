@@ -1,0 +1,137 @@
+# Etiquetas de referencia de SOL-01 a SOL-10: lo que cada solicitud dice de cada campo de la plantilla.
+#
+# Estado: borrador. Lo redactó Claude a partir de los textos; Sofía y Audrick lo revisan y, al aprobarlo, cambian
+# "estado" a "revisado" y anotan quién lo revisó. Hasta entonces las cifras que salen de aquí son preliminares.
+#
+# Criterios:
+# - Se etiqueta lo que la solicitud afirma, aunque no sirva: "fuente X" es la fuente que se mencionó. Que una fuente
+#   vaga termine en pregunta lo mide la sesión de evaluación con personas, no estas etiquetas.
+# - Cada valor es una frase corta que debe aparecer, con palabras completas, en lo que el sistema propone para ese
+#   campo. No importan mayúsculas ni tildes. Las fechas con año van en formato AAAA-MM-DD.
+# - Un campo que no aparece en una solicitud no debe llenarse: lo que el sistema proponga ahí cuenta como error.
+# - Si la solicitud da dos valores en conflicto (SOL-04), los dos son correctos: el sistema debe recoger ambos para que
+#   el Agente 2 pregunte.
+estado: borrador
+revisado_por: []
+
+solicitudes:
+  SOL-01:
+    titulo: [tablero semanal de ventas]
+    solicitante: [lucía méndez]
+    area_negocio: [comercial]
+    problema_negocio: [no tenemos visibilidad]
+    objetivo: [ventas reales contra la meta]
+    resultado_esperado: [dashboard en power bi]
+    fuentes_datos: [tabla de facturación del erp, metas por tienda en excel]
+    variables_requeridas: [monto vendido, tienda, categoría, semana]
+    periodo_analisis: [enero 2025 a noviembre 2026]
+    frecuencia_entrega: [semanal]
+    criterios_aceptacion: [cuadran con el cierre contable]
+    fecha_limite: [2026-12-18]
+
+  SOL-02:
+    solicitante: [andrés ruiz]
+    area_negocio: [servicio al cliente]
+    problema_negocio: [reclamos aumentaron]
+    objetivo: [alta probabilidad de abandono]
+    resultado_esperado: [listado mensual]
+    fuentes_datos: [historial de tickets del crm, tabla de clientes activos del erp]
+    frecuencia_entrega: [mensual]
+    fecha_limite: [lo antes posible]
+
+  SOL-03:
+    titulo: [priorización de cartera morosa]
+    solicitante: [marco paz]
+    area_negocio: [créditos y cobros]
+    problema_negocio: [cartera en mora]
+    objetivo: [qué clientes llamar primero]
+    resultado_esperado: [modelo]
+    fuentes_datos: [base de datos 1, fuente x]
+    fecha_limite: [2027-01-15]
+
+  SOL-04:
+    titulo: [alertas de quiebre de inventario]
+    solicitante: [sofía herrera]
+    area_negocio: [logística]
+    problema_negocio: [perdiendo ventas]
+    objetivo: [riesgo de quiebre de stock]
+    resultado_esperado: [reporte de alertas]
+    fuentes_datos: [tabla de existencias del wms, historial de pedidos del erp]
+    variables_requeridas: [código de producto, bodega, existencia actual, demanda promedio, días de inventario]
+    frecuencia_entrega: [semanal, mensual]
+    fecha_limite: [2026-12-10, 2026-12-20]
+
+  SOL-05:
+    titulo: [rotación de personal en tiendas]
+    solicitante: [patricia gómez]
+    area_negocio: [recursos humanos]
+    problema_negocio: [rotación en tiendas aumentó]
+    objetivo: [qué factores explican]
+    resultado_esperado: [presentación con hallazgos]
+    fuentes_datos: [movimientos de personal del sistema de nómina, encuestas de clima en excel]
+    periodo_analisis: [últimos 24 meses]
+    frecuencia_entrega: [única vez]
+    fecha_limite: [2027-01-22]
+    restricciones: [anonimizado]
+    usuarios_finales: [comité de dirección]
+
+  SOL-06:
+    titulo: [efectividad de campañas digitales]
+    solicitante: [daniel castillo]
+    area_negocio: [mercadeo]
+    problema_negocio: [qué campañas digitales realmente traen ventas]
+    objetivo: [retorno de cada campaña]
+    resultado_esperado: [informe con el costo por venta]
+    fuentes_datos: [reporte de campañas de google analytics, tabla de oportunidades del crm]
+    variables_requeridas: [costo por venta, canal]
+    frecuencia_entrega: [mensual]
+    fecha_limite: [15 de enero]
+
+  SOL-07:
+    titulo: [presupuesto vs. gasto real]
+    solicitante: [roberto lima]
+    area_negocio: [finanzas]
+    problema_negocio: [desviaciones de gasto]
+    objetivo: [superan su presupuesto]
+    resultado_esperado: [reporte en excel con semáforo]
+    fuentes_datos: [tabla de pólizas contables, presupuesto anual por centro de costo en excel]
+    variables_requeridas: [centro de costo, cuenta contable, monto presupuestado, monto ejecutado, mes]
+    periodo_analisis: [enero 2026 a diciembre 2026]
+    frecuencia_entrega: [mensual]
+    criterios_aceptacion: [cuadra con el estado de resultados, responsable asignado]
+    fecha_limite: [2027-01-08]
+    restricciones: [aprobada por contraloría]
+
+  SOL-08:
+    titulo: [reporte]
+    solicitante: [jorge alvarado]
+    resultado_esperado: [reporte de ventas]
+    fuentes_datos: [los datos de siempre]
+    fecha_limite: [la próxima semana]
+
+  SOL-09:
+    titulo: [abandono de carrito]
+    solicitante: [valeria ortiz]
+    area_negocio: [comercio electrónico]
+    problema_negocio: [no terminan en compra]
+    objetivo: [en qué etapa del proceso de pago]
+    resultado_esperado: [dashboard semanal]
+    fuentes_datos: [tabla de pedidos del ecommerce, embudo de google analytics]
+    periodo_analisis: [últimos 12 meses]
+    frecuencia_entrega: [semanal]
+    fecha_limite: [2027-01-29]
+    usuarios_finales: [equipo de ecommerce]
+
+  SOL-10:
+    titulo: [tiempos de espera en caja]
+    solicitante: [hugo morales]
+    area_negocio: [operaciones de tiendas]
+    problema_negocio: [filas en caja]
+    objetivo: [cuántas cajas abrir por hora]
+    resultado_esperado: [recomendación de cajas por hora]
+    fuentes_datos: [tabla de transacciones del pos, encuestas de satisfacción en excel]
+    variables_requeridas: [tienda, fecha, hora, número de transacciones, cajas abiertas, tiempo promedio de atención]
+    periodo_analisis: [últimos 6 meses]
+    frecuencia_entrega: [semanal]
+    criterios_aceptacion: [error menor al 10]
+    fecha_limite: [2027-01-30]

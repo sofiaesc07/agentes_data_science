@@ -1,0 +1,173 @@
+% ----------------------------------------------------------------
+% Diagrama final de la arquitectura. Se carga con \input{diagrama} en una página horizontal.
+% Las alturas y columnas van en cm, para mover todo desde aquí.
+\begin{tikzpicture}[
+	x=1cm, y=1cm,
+	font=\fontsize{9}{10.8}\selectfont,
+	>={Stealth[length=2mm, width=1.6mm]},
+	linea/.style={line width=0.5pt},
+	flujo/.style={->, line width=1pt},
+	humano/.style={->, line width=0.8pt, Maroon},
+	registro/.style={->, line width=0.5pt, dashed, black!65},
+	carril/.style={draw, line width=0.5pt, fill=none},
+	nombre carril/.style={rotate=90, font=\fontsize{9}{10.6}\selectfont\bfseries, align=center},
+	bloque/.style={draw, line width=0.6pt, align=flush center, inner sep=3pt, minimum height=2.1cm, text width=3.79cm},
+	intervencion/.style={bloque, line width=1.2pt, draw=Maroon, fill=Maroon!5},
+	etiqueta/.style={font=\fontsize{8}{9.5}\selectfont\bfseries, inner sep=1pt},
+	barra/.style={draw, line width=0.6pt, align=flush center, inner sep=3pt, minimum height=0.85cm},
+	recurso/.style={draw, line width=0.6pt, rectangle split, rectangle split parts=2, rectangle split draw splits=true,
+		rectangle split part fill={white, black!9}, text width=3.22cm, align=flush center, inner sep=2.5pt,
+		font=\fontsize{8.5}{10}\selectfont},
+]
+
+% ---- Geometría
+\def\xL{0}			% borde izquierdo del marco
+\def\xE{1.05}		% donde termina la columna con el nombre del carril
+\def\xR{24.95}		% borde derecho del marco
+\def\xA{1.25}		% columna de entrada
+\def\wA{3.7}
+\def\wG{4}			% ancho de cada agente
+\def\gap{0.95}		% espacio entre columnas, ahí van las flechas del flujo
+\def\tipH{0.95}		% alto de la banda con el nombre del agente
+\def\bodH{4.5}		% alto del cuerpo del agente
+
+\pgfmathsetmacro{\xUno}{\xA+\wA+\gap}
+\pgfmathsetmacro{\xDos}{\xUno+\wG+\gap}
+\pgfmathsetmacro{\xTres}{\xDos+\wG+\gap}
+\pgfmathsetmacro{\xCuatro}{\xTres+\wG+\gap}
+\pgfmathsetmacro{\wBarra}{\xCuatro+\wG-\xA}		% ancho de las barras de interfaz y bitácora
+\pgfmathsetmacro{\wBarraT}{\wBarra-0.3}
+\pgfmathsetmacro{\wTexto}{\wG-0.3}				% texto dentro de cada agente
+\pgfmathsetmacro{\wEntrada}{\wA-0.22}			% texto dentro de la columna de entrada
+
+% Carriles: de arriba hacia abajo
+\def\yUsuario{0}	\def\yInterfaz{-2.85}	\def\yAgentes{-4.35}	\def\yRecursos{-10.75}	\def\yBitacora{-13.35}	\def\yFin{-14.85}
+
+\foreach \ya/\yb/\texto in {
+	\yUsuario/\yInterfaz/{Usuario},
+	\yInterfaz/\yAgentes/{Interfaz},
+	\yAgentes/\yRecursos/{Agentes},
+	\yRecursos/\yBitacora/{Herramientas\\y datos},
+	\yBitacora/\yFin/{Registro}%
+}{
+	\draw[carril] (\xL,\ya) rectangle (\xR,\yb);
+	\draw[linea] (\xE,\ya) -- (\xE,\yb);
+	\node[nombre carril] at ({(\xL+\xE)/2},{(\ya+\yb)/2}) {\texto};
+}
+
+% ---- Usuario
+\pgfmathsetmacro{\yP}{(\yUsuario+\yInterfaz)/2}
+\newcommand{\titulohumano}[1]{\textcolor{Maroon}{\fontsize{8.5}{10.8}\selectfont\textbf{Intervención humana #1}}}
+\node[bloque, text width=\wEntrada cm] (pEntrada) at ({\xA+\wA/2},\yP) {Registra la solicitud: correo, reunión o documento};
+\node[intervencion] (hUno) at ({\xDos+\wG/2},\yP) {\titulohumano{1}\\[1pt] Envía las preguntas, registra las respuestas y confirma lo que propuso el LLM};
+\node[intervencion] (hDos) at ({\xTres+\wG/2},\yP) {\titulohumano{2}\\[1pt] Corrige y aprueba la ficha. Nada se cierra sin su aprobación};
+\node[intervencion] (hTres) at ({\xCuatro+\wG/2},\yP) {\titulohumano{3}\\[1pt] Aprueba tareas y recordatorios y cambia su estado};
+
+% ---- Interfaz
+\pgfmathsetmacro{\yI}{(\yInterfaz+\yAgentes)/2}
+\node[barra, fill=black!85, text=white, minimum width=\wBarra cm, text width=\wBarraT cm] (ui) at ({(\xA+\xCuatro+\wG)/2},\yI)
+	{\textbf{Interfaz web (React) sobre una API FastAPI:} proyectos, fichas, aclaraciones, tablero de tareas, aprobaciones, calendario, reportes y bitácora};
+
+% ---- Agentes
+\pgfmathsetmacro{\yTopA}{\yAgentes-0.55}
+\newcommand{\agente}[5]{% id, x izquierda, número y nombre, qué hace, qué entrega
+	\pgfmathsetmacro{\xM}{#2+\wG/2}
+	\pgfmathsetmacro{\yCab}{\yTopA-\tipH}
+	\pgfmathsetmacro{\yPie}{\yCab-\bodH}
+	\draw[line width=0.8pt, fill=black!4] (#2,\yTopA) rectangle ({#2+\wG},\yPie);
+	\fill[black!85] (#2,\yTopA) rectangle ({#2+\wG},\yCab);
+	\node[text=white, align=center] at (\xM,{(\yTopA+\yCab)/2}) {#3};
+	\coordinate (#1N) at (\xM,\yTopA);
+	\coordinate (#1S) at (\xM,\yPie);
+	\coordinate (#1W) at (#2,{\yPie+(\tipH+\bodH)/2});
+	\coordinate (#1E) at ({#2+\wG},{\yPie+(\tipH+\bodH)/2});
+	\node[anchor=north west, text width=\wTexto cm, align=flush left, inner sep=0pt] at ({#2+0.15},{\yCab-0.15}) {\textbf{Qué hace}\\ #4};
+	\draw[line width=0.3pt, black!50] ({#2+0.15},{\yPie+1.4}) -- ({#2+\wG-0.15},{\yPie+1.4});
+	\node[anchor=north west, text width=\wTexto cm, align=flush left, inner sep=0pt] at ({#2+0.15},{\yPie+1.27}) {\textbf{Entrega}\\ #5};
+}
+
+\agente{aUno}{\xUno}{Agente 1\\\textbf{Interpretación}}
+	{Las reglas extraen cada campo con su cita literal. El LLM solo completa lo que falta y las reglas revisan cada propuesta.}
+	{JSON con elementos, citas y descartes.}
+\agente{aDos}{\xDos}{Agente 2\\\textbf{Validación}}
+	{Detecta faltantes, fuentes genéricas y contradicciones. Lo no verificado del LLM se vuelve pregunta de confirmación.}
+	{JSON con hallazgos y preguntas.}
+\agente{aTres}{\xTres}{Agente 3\\\textbf{Especificación técnica}}
+	{Llena la ficha de la plantilla con el estado de cada campo. La cobertura solo cuenta lo extraído o confirmado.}
+	{Ficha versionada en borrador.}
+\agente{aCuatro}{\xCuatro}{Agente 4\\\textbf{Seguimiento}}
+	{Propone tareas con recordatorio sin traslapes y, al revisar, reprogramaciones. Lee el estado de la base; nunca lo cambia.}
+	{Propuestas para aprobar.}
+
+% Paso previo: no es agente
+\pgfmathsetmacro{\yAn}{\yTopA-(\tipH+\bodH)/2}
+\node[draw, dashed, line width=0.6pt, align=flush center, text width=\wEntrada cm, minimum height=3.1cm, inner sep=3pt] (anon) at ({\xA+\wA/2},\yAn)
+	{\textbf{Gobernanza}\\[3pt] Filtra inyecciones y órdenes fuera de rol antes de los agentes.\\[3pt] {\fontsize{7.5}{9}\selectfont\itshape (en código, no es agente)}};
+
+% ---- Herramientas y datos
+\pgfmathsetmacro{\yR}{(\yRecursos+\yBitacora)/2}
+\def\wR{3.4}		% ancho del bloque; a su derecha baja la línea a la bitácora
+\newcommand{\recurso}[6][]{% opciones, id, x izquierda, parte de arriba, las dos líneas de la parte de abajo
+	\node[recurso, #1] (#2) at ({#3+\wR/2},\yR) {\strut #4\strut \nodepart{two} \strut #5\\ #6\strut};
+}
+\recurso{rUno}{\xUno}{LLM por OpenRouter\\ (Claude Haiku 5.5)}{Plantilla YAML y}{patrones de las reglas}
+\recurso{rDos}{\xDos}{Catálogo de fuentes\\ creíbles}{Plantilla YAML:}{campos obligatorios}
+\recurso{rTres}{\xTres}{Plantilla YAML:\\ campos de la ficha}{SQLite:}{versiones de la ficha}
+\recurso{rCuatro}{\xCuatro}{Calendario propio\\ (Google y .ics)}{SQLite: tareas e}{historial de estados}
+\node[draw, line width=0.6pt, align=flush center, text width=\wEntrada cm, minimum height=1.82cm, inner sep=3pt, font=\fontsize{8.5}{10}\selectfont] at ({\xA+\wA/2},\yR)
+	{\textbf{Python}\\ Orquestador, gobernanza, reglas, plantilla, bitácora y calendario};
+
+% ---- Registro
+\pgfmathsetmacro{\yB}{(\yBitacora+\yFin)/2}
+\node[barra, fill=black!9, minimum width=\wBarra cm, text width=\wBarraT cm] (log) at ({(\xA+\xCuatro+\wG)/2},\yB)
+	{\textbf{Bitácora:} entrada y salida redactadas, agente, herramientas, hora y duración de cada ejecución; también rechazos y propuestas descartadas del LLM};
+
+% ---- Flujo principal
+\draw[flujo] (anon.east) -- node[etiqueta, above=1pt] {texto} (aUnoW);
+\draw[flujo] (aUnoE) -- node[etiqueta, above=1pt] {JSON} (aDosW);
+\draw[flujo] (aDosE) -- node[etiqueta, above=1pt] {JSON} (aTresW);
+\draw[flujo] (aTresE) -- node[etiqueta, above=1pt] {JSON} (aCuatroW);
+
+% ---- Usuario <-> interfaz <-> agentes
+\def\sep{0.45}
+\draw[->, line width=0.7pt] (pEntrada.south) -- (pEntrada.south |- ui.north);
+\draw[->, line width=0.7pt] (pEntrada.south |- ui.south) -- (anon.north);
+\foreach \h/\a in {hUno/aDos, hDos/aTres, hTres/aCuatro}{
+	\draw[humano] ($(\a N)+(-\sep,0)$) -- ($(\a N |- ui.south)+(-\sep,0)$);
+	\draw[humano] ($(\a N |- ui.south)+(\sep,0)$) -- ($(\a N)+(\sep,0)$);
+	\draw[humano] ($(\h.south |- ui.north)+(-\sep,0)$) -- ($(\h.south)+(-\sep,0)$);
+	\draw[humano] ($(\h.south)+(\sep,0)$) -- ($(\h.south |- ui.north)+(\sep,0)$);
+}
+\node[etiqueta, Maroon, anchor=east] at ($(aDosN)+(-\sep-0.08,0.27)$) {preguntas};
+\node[etiqueta, Maroon, anchor=west] at ($(aDosN)+(\sep+0.08,0.27)$) {respuestas};
+\node[etiqueta, Maroon, anchor=east] at ($(aTresN)+(-\sep-0.08,0.27)$) {ficha};
+\node[etiqueta, Maroon, anchor=west] at ($(aTresN)+(\sep+0.08,0.27)$) {aprobación};
+\node[etiqueta, Maroon, anchor=east] at ($(aCuatroN)+(-\sep-0.08,0.27)$) {propuestas};
+\node[etiqueta, Maroon, anchor=west] at ($(aCuatroN)+(\sep+0.08,0.27)$) {estados};
+
+% ---- Agentes <-> recursos y agentes -> bitácora
+\foreach \a/\r/\x in {aUno/rUno/\xUno, aDos/rDos/\xDos, aTres/rTres/\xTres, aCuatro/rCuatro/\xCuatro}{
+	\draw[<->, line width=0.7pt] (\r.north |- \a S) -- (\r.north);
+	\draw[registro] ({\x+\wR+(\wG-\wR)/2},{\yTopA-\tipH-\bodH}) -- ({\x+\wR+(\wG-\wR)/2},{\yB+0.425});
+}
+
+% ---- Leyenda y notas, debajo del marco
+\pgfmathsetmacro{\yLey}{\yFin-0.42}
+\begin{scope}[font=\fontsize{8.5}{10.4}\selectfont]
+	\fill[black!85] (\xL,{\yLey-0.13}) rectangle ++(0.65,0.26);
+	\node[anchor=west, inner sep=0pt] at ({\xL+0.75},\yLey) {Agente};
+	\draw[line width=1.2pt, draw=Maroon, fill=Maroon!5] ({\xL+2.3},{\yLey-0.13}) rectangle ++(0.65,0.26);
+	\node[anchor=west, inner sep=0pt] at ({\xL+3.05},\yLey) {Intervención humana};
+	\draw[line width=0.6pt] ({\xL+6.75},{\yLey-0.13}) rectangle ++(0.65,0.26);
+	\node[anchor=west, inner sep=0pt] at ({\xL+7.5},\yLey) {Herramienta};
+	\draw[line width=0.6pt, fill=black!9] ({\xL+9.9},{\yLey-0.13}) rectangle ++(0.65,0.26);
+	\node[anchor=west, inner sep=0pt] at ({\xL+10.65},\yLey) {Datos};
+	\draw[registro] ({\xL+12.15},\yLey) -- ++(0.85,0);
+	\node[anchor=west, inner sep=0pt] at ({\xL+13.1},\yLey) {Registro en bitácora};
+	\node[anchor=north west, inner sep=0pt, text width=24.8cm, align=flush left] at (\xL,{\yLey-0.3}) {
+		\textbf{Gobernanza:} cada agente tiene acciones, herramientas y propuestas permitidas en código; lo demás lo rechaza y lo registra.\\
+		\textbf{Sin alucinaciones:} todo valor lleva su cita; lo que el LLM propone y las reglas no verifican no cuenta hasta que una persona lo confirma.\\
+		\textbf{Despliegue:} un solo comando con Podman o Docker Compose (\texttt{Containerfile} propio); opcional en OpenShift con Helm.
+	};
+\end{scope}
+\end{tikzpicture}

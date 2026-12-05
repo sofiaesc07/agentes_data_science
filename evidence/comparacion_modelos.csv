@@ -1,5 +1,5 @@
-modelo,solicitudes,fallos_llm,cobertura_media,preguntas,confirmaciones,aceptados_verificados,por_confirmar,descartados,segundos_media,costo_usd
-anthropic/claude-haiku-5.5,10,0,73.3,32,10,0,33,16,2.0,0.002467
-google/gemini-3.1-flash-lite,10,0,73.3,32,7,0,23,10,1.46,0.003833
-deepseek/deepseek-v4-flash,10,0,73.3,32,10,0,21,9,2.11,0.000743
-anthropic/claude-sonnet-5.5,10,10,73.3,32,0,0,0,0,0.35,0.0
+modelo,solicitudes,fallos_llm,cobertura_media,precision,exhaustividad,preguntas,confirmaciones,aceptados_verificados,por_confirmar,descartados,segundos_media,costo_usd
+reglas,10,0,73.3,0.949,0.954,32,0,0,0,0,0.11,0.0
+anthropic/claude-haiku-5.5,10,0,73.3,0.807,0.977,32,10,0,28,17,1.88,0.002391
+google/gemini-3.1-flash-lite,10,0,73.3,0.833,0.985,32,7,0,24,12,1.43,0.00381
+deepseek/deepseek-v4-flash,10,0,73.3,0.849,0.992,32,11,0,21,12,2.08,0.000713

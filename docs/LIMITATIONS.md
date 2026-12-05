@@ -13,8 +13,8 @@
 ## Agentes
 4. **Sin LLM por defecto.** La interpretación usa reglas y patrones (encabezados, marcadores, catálogo de fuentes). Rinde
    bien en correos y documentos con estructura razonable; en transcripciones desordenadas (p. ej. SOL-02) detecta menos
-   campos y por eso pregunta más. Con LLM, solo se acepta lo que trae evidencia literal.
-5. La llamada HTTP real al LLM **no se probó** (no había clave); está cubierta con transporte simulado.
+   campos y por eso pregunta más. Con LLM, este solo busca los campos que las reglas no encontraron, y solo se acepta lo que trae evidencia literal. Además, la frecuencia, el periodo, la prioridad y las variables se verifican con reglas (`check_llm_value`), y lo descartado queda en la bitácora (`descartados_llm`). Los campos de texto libre, como criterios de aceptación o restricciones, no se pueden verificar así: con `anthropic/claude-haiku-5.5` el LLM llega a poner ahí entregables, periodos o fechas. Por eso lo que no se verifica queda como propuesta «por confirmar»: no cuenta en la cobertura, en los obligatorios se le pregunta al solicitante si es correcto y en los opcionales lo revisa quien aprueba la ficha. Con las 10 solicitudes de ejemplo, la cobertura queda igual que con solo reglas (73.3 %) y 11 de las 32 preguntas pasan de abiertas a confirmaciones.
+5. La llamada real al LLM se probó con OpenRouter y `anthropic/claude-haiku-5.5` sobre las 10 solicitudes de ejemplo. Las pruebas automáticas usan un transporte simulado.
 6. La detección de inyección y de intenciones fuera de rol funciona por patrones y no es exhaustiva. La garantía de
    fondo es estructural: los agentes no escriben y `TaskService` rechaza actores-agente.
 7. Una sola plantilla y un tipo de solicitud (alcance de la propuesta).
@@ -38,8 +38,8 @@
     autenticación, HTTPS y una base persistente (p. ej., Postgres): no está preparada para eso.
 18. Los componentes de UI siguen el estilo shadcn/ui, pero se escribieron a mano sobre Radix: el CLI de shadcn no tenía
     acceso a su registro en el entorno de desarrollo. `components.json` queda listo para usar el CLI más adelante.
-19. La imagen Docker no se pudo construir en el entorno de desarrollo (sin acceso a Docker Hub). Se reprodujeron sus
-    pasos fuera de Docker (npm ci + build, pip install en Python 3.12, misma estructura de archivos, healthcheck) y la
-    app arrancó y respondió. GitHub Actions construye la imagen en cada push.
+19. La imagen se construyó y corrió con Podman 6.1 en Windows (`podman compose up --build`), también con un UID al
+    azar del grupo 0, como en OpenShift. CI la levanta con `docker compose` en cada PR. La primera construcción tarda
+    unos 5 minutos.
 20. El soporte de Postgres está probado a nivel de configuración (normalización de la URL); no se conectó a un
     servidor Postgres real.

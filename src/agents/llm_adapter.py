@@ -2,26 +2,35 @@
 usan reglas deterministas. La salida del LLM SIEMPRE se valida con Pydantic y con
 comprobaciones contra el texto fuente antes de usarse.
 
-Proveedores: anthropic | openai (API HTTP oficial). Solo librería estándar (urllib).
-NOTA: la llamada real no se ejecutó en el desarrollo (no había clave); está cubierta
-por pruebas con transporte simulado.
+Proveedores: anthropic | openai | openrouter (API HTTP oficial). Solo librería estándar (urllib).
+Probado con OpenRouter y anthropic/claude-haiku-5.5 sobre las 10 solicitudes de ejemplo;
+las pruebas usan un transporte simulado.
 """
+
 from __future__ import annotations
 
 import json
 import re
 import urllib.error
 import urllib.request
-from typing import Callable
+from collections.abc import Callable
 
 from src.config import Settings
 
 Transport = Callable[[str, dict, dict], dict]
 
+# OpenRouter expone la misma API de chat que OpenAI.
+_CHAT_COMPLETIONS = {
+    "openai": "https://api.openai.com/v1/chat/completions",
+    "openrouter": "https://openrouter.ai/api/v1/chat/completions",
+}
+
 
 def _http_post(url: str, headers: dict, body: dict) -> dict:
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (URL fija por proveedor)
+    # Las URL son las constantes de cada proveedor, nunca un dato de la solicitud.
+    data = json.dumps(body).encode()
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")  # noqa: S310
+    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
         return json.loads(resp.read().decode())
 
 
@@ -43,22 +52,47 @@ class LLMAdapter:
             if p == "anthropic":
                 data = self.transport(
                     "https://api.anthropic.com/v1/messages",
-                    {"x-api-key": self.settings.llm_api_key, "anthropic-version": "2023-06-01",
-                     "content-type": "application/json"},
-                    {"model": self.settings.llm_model, "max_tokens": max_tokens, "system": system,
-                     "messages": [{"role": "user", "content": user}]},
+                    {
+                        "x-api-key": self.settings.llm_api_key,
+                        "anthropic-version": "2023-06-01",
+                        "content-type": "application/json",
+                    },
+                    {
+                        "model": self.settings.llm_model,
+                        "max_tokens": max_tokens,
+                        "system": system,
+                        "messages": [{"role": "user", "content": user}],
+                    },
                 )
                 self.last_usage = data.get("usage", {})
-                return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
-            if p == "openai":
+                return "".join(
+                    b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"
+                )
+            if p in _CHAT_COMPLETIONS:
+                body = {
+                    "model": self.settings.llm_model,
+                    "max_tokens": max_tokens,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                }
+                if p == "openrouter":
+                    # Con razonamiento, Haiku 5.5 gastaba todo max_tokens pensando y no respondía.
+                    body["reasoning"] = {"enabled": False}
                 data = self.transport(
-                    "https://api.openai.com/v1/chat/completions",
-                    {"Authorization": f"Bearer {self.settings.llm_api_key}", "Content-Type": "application/json"},
-                    {"model": self.settings.llm_model, "max_tokens": max_tokens,
-                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
+                    _CHAT_COMPLETIONS[p],
+                    {
+                        "Authorization": f"Bearer {self.settings.llm_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    body,
                 )
                 self.last_usage = data.get("usage", {})
-                return data["choices"][0]["message"]["content"]
+                choice = data["choices"][0]
+                if not choice["message"].get("content"):
+                    raise LLMError(f"Respuesta vacía (finish_reason={choice.get('finish_reason')})")
+                return choice["message"]["content"]
         except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
             raise LLMError(f"Fallo del proveedor LLM: {type(exc).__name__}") from exc
         raise LLMError(f"Proveedor LLM no soportado: {p}")
@@ -77,7 +111,7 @@ class LLMAdapter:
         except json.JSONDecodeError:
             end = max(raw.rfind("]"), raw.rfind("}"))
             try:
-                return json.loads(raw[start:end + 1])
+                return json.loads(raw[start : end + 1])
             except json.JSONDecodeError:
                 return None
 

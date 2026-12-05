@@ -1,0 +1,12 @@
+# LF en todos los textos: CI corre en Linux y un script con CRLF generado en Windows falla ahí.
+# En Windows core.autocrlf=true; este archivo manda sobre esa configuración.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.zip binary
+*.parquet binary
+*.pkl binary

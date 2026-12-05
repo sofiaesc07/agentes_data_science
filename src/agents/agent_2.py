@@ -72,6 +72,17 @@ class RequirementValidationAgent(BaseAgent):
                                                   mensaje=f"No se encontró «{f.etiqueta}» en la solicitud."))
                     ask(f.clave, "Campo obligatorio ausente en la solicitud.")
                 continue
+            # Propuesta del LLM que no se pudo verificar: no cuenta hasta que alguien la confirme. Solo se le
+            # pregunta al solicitante por los obligatorios; los opcionales los revisa quien aprueba la ficha.
+            if f.clave != "fecha_limite" and all(e.metodo == "llm" and e.ambiguo for e in els):
+                propuesta = "; ".join(e.valor for e in els)[:300]
+                issues.append(ValidationIssue(campo=f.clave, tipo="por_confirmar", severidad="error",
+                                              mensaje=f"Propuesta del LLM sin confirmar: «{propuesta}»."))
+                if f.obligatorio:
+                    faltantes.append(f.clave)
+                    ask(f.clave, "El LLM propuso un valor que las reglas no pueden verificar.",
+                        f"Sobre «{f.etiqueta}», entendimos: «{propuesta}». ¿Es correcto? Si no, {f.pregunta}")
+                continue
             # Fuentes genéricas
             if f.clave == "fuentes_datos":
                 vagas = [e for e in els if e.ambiguo]

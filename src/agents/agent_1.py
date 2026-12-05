@@ -12,8 +12,8 @@ from pydantic import ValidationError
 from src.agents.base import AgentContext, BaseAgent
 from src.agents.governance import GovernanceError
 from src.agents.llm_adapter import LLMError
-from src.domain.extraction import extract, is_business_request
-from src.domain.sources import assess_source, norm
+from src.domain.extraction import check_llm_value, extract, is_business_request
+from src.domain.sources import norm
 from src.domain.template import load_template
 from src.schemas import Elemento, InterpretationOutput
 
@@ -41,23 +41,25 @@ class InterpretationAgent(BaseAgent):
         self.use_tool(ctx, "parser_reglas")
         base = extract(text, template)
         modo = "reglas"
-        if ctx.llm.available:
+        descartados: list[dict] = []
+        # Las reglas mandan: el LLM solo busca los campos que ellas no encontraron.
+        faltantes = [c for c in template.claves if not base["elementos"].get(c)]
+        if ctx.llm.available and faltantes:
             self.use_tool(ctx, "llm_interpretacion")
             try:
-                extra = self._llm(text, template, ctx)
-                for campo, els in extra.items():
-                    known = {norm(e["valor"]) for e in base["elementos"].get(campo, [])}
-                    base["elementos"][campo] += [e for e in els if norm(e["valor"]) not in known]
+                base["elementos"].update(self._llm(text, template, faltantes, ctx, descartados))
                 modo = "reglas+llm_verificado"
             except (LLMError, ValidationError, ValueError, TypeError, KeyError) as exc:
                 ctx.recorder.error_message = f"LLM descartado ({type(exc).__name__}); se usan solo reglas"
                 modo = "reglas (llm falló)"
         out = InterpretationOutput(es_solicitud=True, elementos=base["elementos"],
-                                   fechas_relativas=base["fechas_relativas"], modo=modo)
+                                   fechas_relativas=base["fechas_relativas"], modo=modo,
+                                   descartados_llm=descartados)
         return out.model_dump()
 
-    def _llm(self, text: str, template, ctx: AgentContext) -> dict[str, list[dict]]:
-        prompt = self.system_prompt.format(campos=", ".join(template.claves))
+    def _llm(self, text: str, template, campos: list[str], ctx: AgentContext,
+             descartados: list[dict]) -> dict[str, list[dict]]:
+        prompt = self.system_prompt.format(campos=", ".join(campos))
         data = ctx.llm.extract_json(ctx.llm.complete(prompt, text))
         if not isinstance(data, dict) or not isinstance(data.get("elementos"), list):
             raise ValueError("JSON del LLM sin 'elementos'")
@@ -65,16 +67,21 @@ class InterpretationAgent(BaseAgent):
         out: dict[str, list[dict]] = {}
         for item in data["elementos"]:
             campo = item.get("campo")
-            if campo not in template.claves:
+            if campo not in campos:
                 continue
             ev = str(item.get("evidencia", "")).strip()
             # Anti-alucinación: la evidencia debe existir literalmente en la solicitud.
             if len(ev) < 4 or norm(ev) not in ntext:
                 continue
-            el = Elemento(campo=campo, valor=str(item.get("valor", "")).strip() or ev, evidencia=ev, metodo="llm")
-            if campo == "fuentes_datos":
-                ok, motivo = assess_source(el.valor)
-                el.ambiguo, el.nota = not ok, ("" if ok else motivo)
+            # La cita existe, pero además tiene que corresponder al campo; si no, el campo queda como pregunta.
+            valor = str(item.get("valor", "")).strip() or ev
+            motivo, valor, verificado = check_llm_value(template.get(campo), valor, ev)
+            if motivo:
+                descartados.append({"campo": campo, "valor": valor, "evidencia": ev, "motivo": motivo})
+                continue
+            # Lo que no se pudo verificar con reglas no cuenta hasta que una persona lo confirme.
+            el = Elemento(campo=campo, valor=valor, evidencia=ev, metodo="llm", ambiguo=not verificado,
+                          nota="" if verificado else "propuesta del LLM: confirmar")
             if campo == "fecha_limite":
                 el.ambiguo, el.nota = True, "fecha propuesta por LLM: confirmar"
             out.setdefault(campo, []).append(el.model_dump())

@@ -96,6 +96,14 @@ class FakeGoogle:
         return Svc()
 
 
+@pytest.fixture(autouse=True)
+def _sin_servicios_externos(monkeypatch):
+    # src.config carga el .env local; sin esto, una prueba que lee Settings() llamaría al LLM real.
+    monkeypatch.setenv("LLM_PROVIDER", "none")
+    monkeypatch.setenv("GOOGLE_CALENDAR_ENABLED", "false")
+    monkeypatch.setenv("APP_ACCESS_CODE", "")
+
+
 @pytest.fixture
 def settings(tmp_path):
     return replace(Settings(), database_url=f"sqlite:///{tmp_path / 'test.db'}", llm_provider="none",

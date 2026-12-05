@@ -75,6 +75,8 @@ class InterpretationOutput(BaseModel):
     elementos: dict[str, list[Elemento]]
     fechas_relativas: list[str] = Field(default_factory=list)
     modo: str = "reglas"
+    # Propuestas del LLM con cita literal que no correspondían al campo; quedan en la bitácora.
+    descartados_llm: list[dict] = Field(default_factory=list)
 
 
 class Question(BaseModel):
@@ -86,7 +88,8 @@ class Question(BaseModel):
 
 class ValidationIssue(BaseModel):
     campo: str
-    tipo: Literal["faltante", "vago", "contradiccion", "ambiguo", "no_medible", "fecha_incoherente"]
+    tipo: Literal["faltante", "vago", "contradiccion", "ambiguo", "no_medible", "fecha_incoherente",
+                  "por_confirmar"]
     severidad: Literal["error", "advertencia"]
     mensaje: str
 

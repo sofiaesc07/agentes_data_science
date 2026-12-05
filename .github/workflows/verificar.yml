@@ -1,0 +1,121 @@
+# Puerta de calidad de cada PR, de develop y de main (D-001). No usa secretos.
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install --upgrade pip && pip install -r requirements.txt -r requirements-dev.txt
+      - name: Formato
+        run: ruff format --check .
+      - name: Lint, seguridad y complejidad
+        run: ruff check --output-format=github .
+      - name: Workflows de GitHub
+        run: actionlint
+      - name: Finales de línea LF
+        run: python tools/flujo_git.py --finales-de-linea
+      - name: Vulnerabilidades de dependencias
+        run: pip-audit
+
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Pruebas
+        run: coverage run -m pytest -q -rs
+      - name: Cobertura (mínimo en pyproject.toml)
+        run: coverage report
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  imagen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [pytest, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # El mismo comando del README: se construye desde el Containerfile y se espera el healthcheck.
+      - name: Levantar con docker compose
+        run: cp .env.example .env && docker compose up --build --detach --wait --wait-timeout 120
+      - name: Prueba de humo
+        run: |
+          curl --fail --silent http://localhost:8000/api/health
+          curl --fail --silent --output /dev/null http://localhost:8000/
+      - name: Registro del contenedor si falla
+        if: failure()
+        run: docker compose logs
+
+  flujo:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # El PR de una entrega sale de develop, que no es una rama corta.
+      - name: Nombre de la rama
+        if: github.head_ref != 'develop'
+        env:
+          RAMA: ${{ github.head_ref }}
+        run: python tools/flujo_git.py --rama "$RAMA"
+      - name: Commits del PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python tools/flujo_git.py --rango "$BASE_SHA..$HEAD_SHA"

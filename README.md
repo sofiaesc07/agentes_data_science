@@ -8,24 +8,28 @@ Cuatro agentes trabajan en cadena (**Interpretación → Validación → Especif
 un esquema definido. Una persona aprueba todo lo que cambia datos, y cada ejecución queda en una bitácora auditable.
 
 **Stack:** FastAPI · SQLite o Postgres · React + TypeScript + Vite · Tailwind · shadcn/ui · Recharts · dnd-kit ·
-Docker · GitHub Actions.
+Podman o Docker · GitHub Actions.
 
 ---
 
 ## Ejecutar
 
-### Opción A — Docker (recomendado)
+### Opción A — Contenedores (recomendado)
 ```bash
 cp .env.example .env            # Windows: Copy-Item .env.example .env
-docker compose up --build
+podman compose up --build       # o: docker compose up --build
 ```
-Abra **http://localhost:8000**. Los datos se guardan en el volumen `clarifica-data`. La credencial de Google va en
+La imagen se construye desde el `Containerfile`, el equivalente de un Dockerfile que leen tanto Podman como Docker.
+`compose.yaml` ya lo indica, así que los dos comandos funcionan igual. Abra **http://localhost:8000**. Los datos se guardan en el volumen `clarifica-data`. La credencial de Google va en
 `secrets/google-service-account.json` (ver [docs/GOOGLE_CALENDAR.md](docs/GOOGLE_CALENDAR.md)).
 
 Para cargar solicitudes de ejemplo:
 ```bash
-docker compose exec clarifica python scripts/cargar_ejemplos.py
+podman compose exec clarifica python scripts/cargar_ejemplos.py
 ```
+
+Opcional: para la demo en OpenShift (por ejemplo, la Developer Sandbox de Red Hat) hay un chart de Helm en
+[deploy/openshift](deploy/openshift/README.md). Compose no depende de él.
 
 ### Opción B — Python local (Windows PowerShell)
 ```powershell
@@ -50,7 +54,8 @@ npm run build                                            # regenera frontend/dis
 py -m pytest -q          # 112 pruebas (dominio, agentes, gobernanza, calendario, Google simulado, API, UI)
 cd frontend; npm run build
 ```
-GitHub Actions corre ambas, más la construcción de la imagen Docker, en cada push (`.github/workflows/ci.yml`).
+GitHub Actions corre ambas en cada PR, y además levanta la app con `docker compose` y prueba que responda (`.github/workflows/verificar.yml`).
+En local, `python tools/verificar.py` corre las pruebas y las revisiones del flujo.
 
 ---
 
@@ -91,13 +96,13 @@ y código de acceso opcional (`APP_ACCESS_CODE`).
 | `DATABASE_URL` | `sqlite:///data/app.db` (local) o `postgresql://…` (nube) |
 | `APP_ACCESS_CODE` | Código para entrar (obligatorio si se publica) |
 | `GOOGLE_CALENDAR_ENABLED`, `GOOGLE_AUTH_MODE`, `GOOGLE_CALENDAR_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE` / `_JSON` | Google Calendar |
-| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM opcional para el Agente 1 (si no se configura, usa reglas) |
+| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | LLM opcional para el Agente 1 (`openrouter`, `anthropic` u `openai`; si no se configura, usa reglas) |
 
 ## Documentación
 
 - [Google Calendar](docs/GOOGLE_CALENDAR.md) · [Publicar gratis](docs/DEPLOY.md) · [Arquitectura](docs/architecture.md)
 - [Hoja de ruta: lo que falta](ROADMAP.md) · [Cómo contribuir](CONTRIBUTING.md) · [Limitaciones](docs/LIMITATIONS.md)
-- Curso: [trazabilidad](docs/REQUIREMENTS_TRACEABILITY.md) · [guion de demo](docs/DEMO_SCRIPT.md) ·
+- Curso: [ejecuciones de evaluación](docs/EVALUACION.md) · [trazabilidad](docs/REQUIREMENTS_TRACEABILITY.md) · [guion de demo](docs/DEMO_SCRIPT.md) ·
   [pitch](docs/PITCH_OUTLINE.md) · [borrador de informe](docs/FINAL_REPORT_DRAFT.md) · [costos](docs/COST_MODEL.md)
 
 ## Seguridad
@@ -107,3 +112,5 @@ solicitudes de `data_samples/` son ficticias (empresa inventada). Anonimice cual
 cargarla.
 
 *Proyecto del curso Data Science at Work, Postgrado en Análisis y Predicción de Datos, 2026.*
+
+Licencia: [MIT](LICENSE).

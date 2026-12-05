@@ -1,0 +1,7 @@
+#!/bin/sh
+# main y develop solo reciben cambios por PR (CLAUDE.md, "Flujo de Git").
+rama=$(git symbolic-ref --quiet --short HEAD)
+if [ "$rama" = "main" ] || [ "$rama" = "develop" ]; then
+    echo "pre-commit: no se hace commit en $rama; crea una rama tipo/descripcion" >&2
+    exit 1
+fi

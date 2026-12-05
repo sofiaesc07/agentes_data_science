@@ -198,15 +198,25 @@ def test_llm_alucinado_es_filtrado(c, settings, make_request):
     fake = {"content": [{"type": "text", "text": json.dumps({"elementos": [
         {"campo": "criterios_aceptacion", "valor": "precisión del 95 %", "evidencia": "precisión del 95 %"},
         {"campo": "fuentes_datos", "valor": "tabla de pagos del core", "evidencia": "tabla de pagos del core"},
-        {"campo": "objetivo", "valor": "priorizar llamadas", "evidencia": "Queremos un modelo que priorice"}]})}]}
-    c.orchestrator.llm = LLMAdapter(s2, transport=lambda url, h, b: fake)
+        {"campo": "objetivo", "valor": "priorizar llamadas", "evidencia": "Queremos un modelo que priorice"},
+        {"campo": "usuarios_finales", "valor": "equipo de cobros", "evidencia": "el equipo de cobros"}]})}]}
+    enviados = []
+
+    def transporte(url, h, b):
+        enviados.append(b)
+        return fake
+    c.orchestrator.llm = LLMAdapter(s2, transport=transporte)
     r = make_request("SOL-03")
     res = c.orchestrator.process_request(r.id, "coord")
     interp = res.data["interpretacion"]
     assert interp["modo"] == "reglas+llm_verificado"
     vals = [e["valor"] for e in interp["elementos"]["criterios_aceptacion"] + interp["elementos"]["fuentes_datos"]]
     assert "precisión del 95 %" not in vals and "tabla de pagos del core" not in vals  # sin evidencia literal
-    assert any(e["metodo"] == "llm" for e in interp["elementos"]["objetivo"])
+    # Las reglas ya encontraron el objetivo: el LLM no lo duplica y solo completa lo que faltaba.
+    assert all(e["metodo"] != "llm" for e in interp["elementos"]["objetivo"])
+    assert [e["metodo"] for e in interp["elementos"]["usuarios_finales"]] == ["llm"]
+    pedidos = enviados[0]["system"].split("plantilla: ")[1].split(". Responde")[0]
+    assert "usuarios_finales" in pedidos and "objetivo" not in pedidos
 
 
 def test_llm_falla_usa_reglas(c, settings, make_request):

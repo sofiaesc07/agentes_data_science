@@ -1,7 +1,7 @@
 # Arquitectura
 
-Fuente del diagrama: [`architecture.mmd`](architecture.mmd). No se pudo renderizar automáticamente en el entorno de
-desarrollo: pégalo en https://mermaid.live para validarlo y exportarlo a PNG.
+Fuente del diagrama: [`architecture.mmd`](architecture.mmd) (Mermaid; GitHub lo muestra al abrir el archivo). El
+documento final del curso trae la versión en LaTeX.
 
 ## Flujo (propuesta, sección 4)
 
@@ -51,7 +51,8 @@ nombre empiece por «agente», «sistema» o «llm».
 
 ## Stack y costo
 
-Python 3.11+, Streamlit, SQLite/SQLAlchemy, Pydantic, PyYAML, icalendar, pandas, pytest. Opcionales: proveedor LLM
+Python 3.12, FastAPI, React, SQLite/SQLAlchemy, Pydantic, PyYAML, icalendar, pandas, pytest. LLM por OpenRouter
+(`anthropic/claude-haiku-5.5`). Contenedores con Podman o Docker Compose; OpenShift opcional. Opcionales: proveedor LLM
 por HTTP y Google Calendar API. Costo: ver [COST_MODEL.md](COST_MODEL.md).
 
 ## Capas de la interfaz (v0.3.0)

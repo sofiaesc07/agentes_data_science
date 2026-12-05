@@ -72,3 +72,28 @@ menor a US$0.01 por las 10 solicitudes. Lo que decide es cuánto le ahorra al so
 preguntas en confirmaciones como DeepSeek y propone más. Si la sesión de evaluación muestra que sus propuestas se
 corrigen más que las de DeepSeek, se cambia `LLM_MODEL` y se vuelve a medir.
 
+
+## D-004: cómo se mide la exactitud de la interpretación
+
+**Fecha:** 2026-12-04
+
+**Contexto:** la comparación de modelos (D-003) no medía cuántas propuestas son correctas, porque no había respuestas de
+referencia. Sin eso, la elección del modelo y la sección de impacto se apoyan solo en métricas indirectas.
+
+**Decisión:** `data_samples/etiquetas_referencia.yaml` dice, para cada campo de `SOL-01` a `SOL-10`, qué afirma la
+solicitud, con frases literales del texto. `scripts/comparar_modelos.py` cuenta todo lo que propone el Agente 1, también
+lo que queda por confirmar, y calcula por campo la precisión (propuestas que coinciden con una etiqueta) y la
+exhaustividad (etiquetas que alguna propuesta recoge). Una propuesta coincide si contiene la frase con palabras
+completas, sin importar mayúsculas ni tildes. Las cifras son preliminares mientras el archivo diga `estado: borrador`.
+
+**Alternativas:**
+
+| Alternativa | A favor | En contra |
+|---|---|---|
+| Frases literales y coincidencia por palabras (elegida) | Se revisa a mano en minutos y una prueba comprueba que cada frase está en su solicitud | No juzga si un resumen con otras palabras es correcto |
+| Valor completo esperado por campo | Más estricto | Castiga diferencias de redacción que una persona aceptaría |
+| Un LLM como juez | Acepta paráfrasis | Mide un modelo con otro y agrega costo y variación |
+
+**Justificación:** el criterio es simple de explicar y de auditar. Su límite conocido es que las reglas se ajustaron
+con estas mismas 10 solicitudes, así que su exactitud aquí es optimista; para una cifra fuera de muestra hacen falta
+solicitudes nuevas con sus etiquetas (`docs/TRASPASO.md`).

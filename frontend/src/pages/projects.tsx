@@ -23,6 +23,26 @@ export function NewProjectDialog({ open, onOpenChange }: { open: boolean; onOpen
   const inv = useInvalidateAll();
   const { data: samples } = useQuery({ queryKey: ["samples"], queryFn: () => api.get<{ id: string; preview: string[] }[]>("/api/samples"), enabled: open });
   const [f, setF] = useState({ raw_text: "", case_id: "", channel: "correo", date: "", time: "08:00", is_evaluation: false });
+  const [transcribing, setTranscribing] = useState(false);
+  const transcribe = async (file: File | undefined) => {
+    if (!file) return;
+    setTranscribing(true);
+    try {
+      const data = await new Promise<string>((ok, fail) => {
+        const reader = new FileReader();
+        reader.onload = () => ok(String(reader.result).split(",")[1] ?? "");
+        reader.onerror = () => fail(reader.error);
+        reader.readAsDataURL(file);
+      });
+      const out = await api.post<{ text: string }>("/api/transcribe", { format: file.name.split(".").pop()?.toLowerCase() ?? "", data });
+      setF((x) => ({ ...x, raw_text: out.text, channel: "reunion" }));
+      toast.success("Transcripción lista. Revísela antes de registrar.");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setTranscribing(false);
+    }
+  };
   const loadSample = async (id: string) => {
     if (!id) return;
     const s = await api.get<{ id: string; text: string }>(`/api/samples/${id}`);
@@ -40,6 +60,9 @@ export function NewProjectDialog({ open, onOpenChange }: { open: boolean; onOpen
         <div className="grid gap-3">
           <Field label="Cargar ejemplo">
             <NativeSelect defaultValue="" onChange={(e) => loadSample(e.target.value)}><option value="">— Escribir o pegar texto —</option>{samples?.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.preview.find((l) => l.startsWith("Asunto") || l.startsWith("Título") || l.startsWith("Reunión"))?.replace(/^(Asunto|Título):\s*/, "") ?? ""}</option>)}</NativeSelect>
+          </Field>
+          <Field label="O subir una grabación sin transcribir">
+            <div className="flex items-center gap-3"><Input type="file" accept=".wav,.mp3,.m4a,.ogg,.webm,.flac,.aac" disabled={transcribing} onChange={(e) => transcribe(e.target.files?.[0])} />{transcribing && <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground"><Spinner /> Transcribiendo…</span>}</div>
           </Field>
           <Field label="Solicitud *"><Textarea rows={10} value={f.raw_text} onChange={(e) => setF({ ...f, raw_text: e.target.value })} className="font-mono text-xs" /></Field>
           <div className="grid gap-3 sm:grid-cols-4">

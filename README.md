@@ -4,6 +4,9 @@ Clarifica convierte solicitudes de negocio (correos, reuniones, documentos) en *
 proyecto de Data Science. Pregunta solo lo que falta y da **seguimiento** a cada pendiente con recordatorios en
 **Google Calendar**.
 
+Si la reunión solo está grabada, **Nuevo proyecto** transcribe el audio (Whisper por OpenRouter) y deja el texto para
+revisarlo antes de registrar la solicitud.
+
 Cuatro agentes trabajan en cadena (**Interpretación → Validación → Especificación → Seguimiento**) y se pasan JSON con
 un esquema definido. Una persona aprueba todo lo que cambia datos, y cada ejecución queda en una bitácora auditable.
 

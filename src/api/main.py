@@ -72,6 +72,10 @@ class AnswerIn(BaseModel):
     answer: str
 
 
+class ReplyIn(BaseModel):
+    text: str = Field(min_length=2, max_length=8000)
+
+
 class TaskIn(BaseModel):
     title: str
     description: str = ""
@@ -296,6 +300,11 @@ def create_app(container: Container | None = None) -> FastAPI:
         r = ct.requests.approve_spec(rid, body.version, u, body.accept_pending)
         autosync(ct, u)
         return S.request(r)
+
+    @app.post("/api/projects/{rid}/reply")
+    def read_reply(rid: str, body: ReplyIn, u: str = Depends(user), ct: Container = Depends(c)):
+        ct.requests.get(rid)
+        return ct.orchestrator.read_reply(rid, body.text, u).model_dump()
 
     @app.post("/api/projects/{rid}/rounds")
     def record_round(rid: str, body: RoundIn, u: str = Depends(user), ct: Container = Depends(c)):

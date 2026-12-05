@@ -185,3 +185,7 @@ class Orchestrator:
     def tracking(self, requested_by: str, now: datetime | None = None) -> AgentResult:
         return self.run(AgentRequest(agent="agente_4_seguimiento", action="revisar_seguimiento",
                                      requested_by=requested_by), now=now)
+
+    def read_reply(self, request_id: str, text: str, requested_by: str) -> AgentResult:
+        return self.run(AgentRequest(agent="agente_4_seguimiento", action="leer_respuesta",
+                                     requested_by=requested_by, payload={"request_id": request_id, "text": text}))

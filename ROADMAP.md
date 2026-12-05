@@ -1,16 +1,14 @@
 # Hoja de ruta: lo que falta
 
-Estado al 2 de diciembre de 2026 (v1.0.0). Cada punto indica dónde tocar el código.
+Estado al 4 de diciembre de 2026. Cada punto indica dónde tocar el código.
 
-## Para la entrega del curso (antes del 6/12)
-- [ ] **Medición de impacto real**: registrar SOL-01…SOL-10 como «Proyecto de evaluación», procesarlas, responder las
-      preguntas y aprobar las fichas; luego cargar la línea base manual en *Reportes → Línea base*. La tabla de impacto
-      se calcula sola.
+## Para la entrega del curso (6/12)
+- [ ] **Medición de impacto real**: las 10 ejecuciones de evaluación de `docs/EVALUACION.md`.
 - [ ] Probar la conexión real con Google Calendar siguiendo `docs/GOOGLE_CALENDAR.md` y guardar una captura.
-- [ ] Completar los campos ⛔ de `docs/FINAL_REPORT_DRAFT.md` (integrantes, línea base, resultados, contribuciones,
-      uso de IA).
-- [ ] Renderizar `docs/architecture.mmd` en mermaid.live e insertarlo en el informe.
+- [ ] Capturas nuevas con el LLM activo y extracto de la bitácora de la sesión de evaluación.
 - [ ] Grabar el video de respaldo del pitch (`docs/DEMO_SCRIPT.md`).
+- [x] LLM real por OpenRouter, con verificación por campo y confirmación humana.
+- [x] `Containerfile`, compose y demo opcional en OpenShift.
 
 ## Producto
 - [ ] **Leer solicitudes desde un correo** (Gmail API, solo lectura, con una etiqueta tipo «clarifica»). Crear un
@@ -19,8 +17,7 @@ Estado al 2 de diciembre de 2026 (v1.0.0). Cada punto indica dónde tocar el có
 - [ ] **Más tipos de solicitud y plantillas** (datos, modelos, front-end, negocio): agregar
       `templates/<tipo>.yaml` y un campo `tipo` en `requests`. `load_template(tipo)` ya acepta una ruta.
 - [ ] **Más solicitudes de ejemplo** de banca (ficticias pero realistas) en `data_samples/solicitudes/`.
-- [ ] **LLM real** en el Agente 1 (y opcionalmente en el 3): `LLM_PROVIDER`/`LLM_MODEL`/`LLM_API_KEY`, anonimizando
-      antes de enviar. La verificación de evidencia literal ya existe (`agent_1.py::_llm`).
+- [ ] **Anonimizar antes del LLM** si se usan solicitudes reales, o usar un LLM aprobado por la empresa.
 - [ ] **Usuarios y permisos**: reemplazar la cabecera `X-User` por autenticación real (OAuth de Google o un proveedor
       externo) en `src/api/main.py::user`.
 - [ ] **Notificaciones** (correo o Slack) como otro adaptador que pase por aprobación humana.

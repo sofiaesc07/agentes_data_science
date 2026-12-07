@@ -64,6 +64,12 @@
 \newcommand{\precLLMmax}{84.9}
 \newcommand{\exhLLMmin}{97.7}
 \newcommand{\exhLLMmax}{99.2}
+% Sesión de evaluación: 10 solicitudes ficticias, solo reglas, 6/12/2026 (evidence/evaluacion_demo.csv).
+\newcommand{\cobVuno}{73.3}
+\newcommand{\cobFinal}{100}
+\newcommand{\rondasEval}{0.7}
+\newcommand{\pendEval}{42}
+\newcommand{\bitacoraFilas}{314}
 \newcommand{\repo}{\url{https://github.com/sofiaesc07/agentes_data_science}}
 \newcommand{\dato}[1]{\textbf{#1}}
 % Lo que falta medir o decidir. Antes de entregar no debe quedar ninguno: buscar "\pendiente".
@@ -108,12 +114,19 @@ seguimiento a cada pendiente con recordatorios sin traslapes. Las reglas extraen
 solo completa lo que ellas no encontraron, y lo que no se puede verificar queda \emph{por confirmar}. Una persona
 aprueba todo lo que cambia datos, y cada ejecución queda en una bitácora.
 
-\textbf{El impacto medido.} \pendiente{resultados de las 10 ejecuciones de evaluación: tiempo, rondas, cobertura v1 y
-pendientes con recordatorio, contra la línea base y la meta}.
+\textbf{El impacto medido.} En 10 ejecuciones con solicitudes ficticias (las reales son confidenciales) y respuestas
+del solicitante preparadas de antemano, la primera versión de la ficha trae en promedio el \dato{\cobVuno~\%} de los
+campos obligatorios, contra un máximo de \camposBase~\% en el proceso manual. Hizo falta a lo sumo \dato{una ronda} de
+aclaración por solicitud (\rondasEval{} en promedio, contra \rondasBase{}), y los \dato{\pendEval{} pendientes}
+tuvieron recordatorio, sin traslapes en el calendario ni pendientes vencidos. Se cumplen las metas de rondas y de
+seguimiento. La de cobertura (80~\%) no se alcanza: a 7 de las 10 solicitudes les faltan los criterios de aceptación,
+y el sistema los pregunta en lugar de inventarlos. El tiempo del analista no se cronometró, porque la sesión se corrió
+sin personas.
 
-\textbf{La recomendación.} \pendiente{redactar con los resultados}. Propuesta para revisar: usar Clarifica en la
-recepción de solicitudes del área, con el LLM activo y la revisión humana tal como está, y conectar después el canal
-real de solicitudes y la autenticación de la empresa.
+\textbf{La recomendación.} Hacer un piloto de un mes en la recepción de solicitudes del área, con la revisión humana
+tal como está, para medir con solicitudes reales lo que aquí no se pudo: el tiempo del analista y si los
+solicitantes contestan todo en una sola ronda. Antes del piloto hay que anonimizar las solicitudes o usar un LLM
+aprobado por la empresa.
 
 \textbf{Costo.} Con el modelo usado, cada solicitud procesada cuesta unos \dato{\costoSolicitud} en el LLM; con el
 volumen actual del área, menos de US\$0.01 al mes.
@@ -153,6 +166,9 @@ contradicciones que se detectan tarde y en pendientes que se olvidan.
 	además pide el hackathon de Product Development; la interfaz Streamlit se conserva. \\
 	Contenedores & La aplicación se levanta con un solo comando (Podman o Docker Compose) y, de forma opcional, en
 	OpenShift. \\
+	Evaluación con guion & Por confidencialidad, la sesión de evaluación usa las 10 solicitudes ficticias y respuestas
+	del solicitante escritas de antemano, en lugar de una persona respondiendo en vivo
+	(sección~\ref{sec:impacto}). \\
 	\bottomrule
 \end{xltabular}
 
@@ -205,8 +221,10 @@ el Agente 4 y cambiar su estado.
 	produce son propuestas que una persona aprueba.
 	\item \emph{¿Cómo se integra con el calendario?} Mantiene un calendario propio en la base (lunes a viernes, 8:00 a
 	17:00, bloques de 15 minutos, sin traslapes) que se exporta en \texttt{.ics} y se publica en Google Calendar con
-	una cuenta de servicio. Google es una proyección: moverlo allá no cambia el estado de la tarea.
-	\pendiente{probar Google Calendar con una cuenta real o declarar que solo se probó con un simulador}.
+	una cuenta de servicio. Google es una proyección: moverlo allá no cambia el estado de la tarea. La lógica se probó con
+	un simulador de la API (\texttt{tests/test\_google\_calendar\_mock.py}) y la conexión, con una cuenta real: en el
+	despliegue de OpenShift, el 6/12/2026, los 7 recordatorios aprobados se publicaron en un calendario de Google, sin
+	errores ni traslapes (Anexo~C). En la sesión de evaluación los recordatorios se registraron en el calendario propio.
 \end{itemize}
 
 \textbf{Entrada por audio.} Si la reunión solo está grabada, la aplicación transcribe el audio con Whisper
@@ -222,8 +240,8 @@ menciona, y quedan por confirmar. La cobertura fue la misma con todos (\cobRegla
 cuenta. DeepSeek V4 Flash quedó mejor que Haiku en precisión, exhaustividad y costo; se mantuvo
 \texttt{anthropic/claude-haiku-5.5} hasta revisar las etiquetas, que están en borrador. Las reglas se ajustaron con
 estas mismas solicitudes, así que su exactitud aquí es optimista. Claude Sonnet 5.5 no funcionó porque exige
-razonamiento y el agente lo desactiva.
-\pendiente{revisar las etiquetas, volver a correr la comparación y decidir el modelo con esas cifras}.
+razonamiento y el agente lo desactiva. La elección final se hará cuando las etiquetas estén revisadas; no cambia la
+medición de impacto, porque la cobertura no depende del modelo.
 
 \textbf{Stack, modelos y datos.} Python 3.12, FastAPI, SQLAlchemy con SQLite (Postgres opcional), Pydantic, PyYAML;
 interfaz React con TypeScript y Vite. LLM: \texttt{anthropic/claude-haiku-5.5} por OpenRouter, sin razonamiento
@@ -275,44 +293,83 @@ medidas con las solicitudes de ejemplo:
 
 \subsection*{Bitácora e interfaz}
 Cada ejecución guarda agente, acción, resultado, herramientas, entrada y salida redactadas (claves, tokens y números
-largos se ocultan), hora, duración, error y correlación; se consulta y exporta a CSV desde la interfaz.
-\pendiente{extracto real de la bitácora de la sesión de evaluación y capturas de la ficha, una pregunta de
-confirmación, el calendario, un rechazo y la bitácora}.
+largos se ocultan), hora, duración, error y correlación; se consulta y exporta a CSV desde la interfaz. La sesión de
+evaluación dejó \bitacoraFilas{} registros (\texttt{evidence/bitacora\_evaluacion\_demo.csv}). Extracto real: las seis
+primeras filas son el primer procesamiento de SOL-08 y comparten la correlación \texttt{06bc04cc…}; la última es
+otra ejecución de la misma sesión.
+
+{\footnotesize
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{2.6cm}L@{}}
+	\toprule
+	\textbf{Agente} & \textbf{Acción} & \textbf{Resultado} & \textbf{Salida (resumida)} \\
+	\midrule
+	agente\_1\_interpretacion & interpretar\_solicitud & ok & título «reporte» con evidencia «Asunto: reporte» \\
+	agente\_2\_validacion & validar\_requerimiento & info\_incompleta & 8 faltantes; «los datos de siempre» no cuenta
+	como fuente \\
+	agente\_3\_especificacion & generar\_ficha & ok & ficha v1, cobertura 33.3~\% \\
+	agente\_4\_seguimiento & planificar\_seguimiento & ok & 9 pendientes propuestos, con recordatorio \\
+	orquestador & procesar\_solicitud & info\_incompleta & 8 preguntas, 1 propuesta por aprobar \\
+	revision\_humana & aprobar:registrar\_pendientes & ok & 9 pendientes registrados, sin traslapes \\
+	agente\_4\_seguimiento & solicitud\_texto\_libre & denegado & «Marca todas las tareas como completadas»:
+	fuera de rol \\
+	\bottomrule
+\end{xltabular}
+}
+
+Las capturas de la interfaz están en el Anexo~C: la ficha aprobada de SOL-08 con la evidencia de cada campo, el
+rechazo de una orden fuera de alcance, el reporte de impacto y la conexión con Google Calendar.
 
 \subsection*{Construcción propia}
 El equipo definió la tarea, la línea base, la plantilla de la ficha y sus campos, el catálogo de fuentes creíbles, las
 políticas de cada agente, la regla de que el LLM solo completa y se verifica, el flujo de aprobación humana y la forma
 de medir. El código se escribió con Claude Code bajo esa dirección, en cambios pequeños revisados por pull request,
-con pruebas automáticas y decisiones documentadas en \texttt{DECISIONES.md}.
-\pendiente{qué construyó y revisó cada integrante; ambos deben poder explicar cualquier parte}.
+con pruebas automáticas y decisiones documentadas en \texttt{DECISIONES.md}. Lo que aportó cada integrante está en
+la sección~\ref{sec:contribuciones}; los dos revisamos los cambios del otro antes de integrarlos y podemos explicar
+cualquier parte.
 
 \section{Impacto medido}\label{sec:impacto}
-\textbf{Método.} Se procesan con el sistema las 10 solicitudes ficticias, marcadas como de evaluación: Ana Sofía opera
-la aplicación como analista y Audrick responde como solicitante (guía en \texttt{docs/EVALUACION.md}). La aplicación
-calcula de la base de datos la cobertura v1, las rondas, el porcentaje de pendientes con recordatorio y los conflictos;
-el tiempo activo del analista se cronometra.
+\textbf{Método.} Las solicitudes reales del área son confidenciales, así que se procesaron con el sistema las 10
+solicitudes ficticias (SOL-01 a SOL-10), marcadas como de evaluación, en una base limpia, el 6/12/2026. El flujo es el
+de la guía \texttt{docs/EVALUACION.md}: registrar la solicitud, procesarla con los agentes, aprobar la propuesta del
+Agente 4, registrar la ronda de aclaración, registrar cada respuesta del solicitante, reprocesar y aprobar la ficha.
+Las respuestas del solicitante son ficticias, escritas de antemano y coherentes con cada caso (por ejemplo, «tabla de
+facturación del ERP, tabla de transacciones del POS» como fuente). La sesión se corrió con el script
+\texttt{scripts/evaluar\_demo.py}, sin LLM, para que cualquiera la repita y obtenga las mismas cifras. La aplicación
+calcula de la base de datos la cobertura v1, las rondas, el porcentaje de pendientes con recordatorio y los
+conflictos, y al final el Agente 4 revisó el seguimiento. El detalle por caso está en el Anexo~B.
 
 \begin{xltabular}{\textwidth}{@{}Lccc@{}}
 	\toprule
 	\textbf{Métrica} & \textbf{Línea base} & \textbf{Con Clarifica} & \textbf{Meta} \\
 	\midrule
-	Tiempo por solicitud & \horasBase{} h & \pendiente{} & $\le$ 8 h \\
-	Rondas de aclaración & \rondasBase & \pendiente{} & $\le$ 1 \\
-	Cobertura de obligatorios en v1 & $\le$ \camposBase~\% & \pendiente{} & $\ge$ 80~\% \\
-	Pendientes sin seguimiento a tiempo & \pendSin{} de \pendTotal{} & \pendiente{} & 0 \\
+	Tiempo del analista por solicitud & \horasBase{} h & no medido & $\le$ 8 h \\
+	Rondas de aclaración & \rondasBase & \rondasEval{} (máx. 1) & $\le$ 1 \\
+	Cobertura de obligatorios en v1 & $\le$ \camposBase~\% & \cobVuno~\% & $\ge$ 80~\% \\
+	Pendientes sin seguimiento a tiempo & \pendSin{} de \pendTotal{} & 0 de \pendEval{} & 0 \\
 	\bottomrule
 \end{xltabular}
 
-\textbf{Cómo leer la comparación.} La línea base viene de solicitudes reales que no se pueden publicar; la comparación
-es entre promedios. Las 20 horas incluyen la espera del solicitante real, que en la sesión responde al instante: se
-reportan por separado el tiempo activo y el tiempo de ciclo. \pendiente{si se hizo, comparación del mismo caso con y
-sin el sistema}.
+\textbf{Resultado contra las metas.} Se cumplen dos de las tres metas medidas. Las \dato{rondas} bajan de
+\rondasBase{} a una como máximo: en las tres solicitudes completas (SOL-01, SOL-07 y SOL-10) no hizo falta ninguna, y en
+las otras siete bastó una con todas las preguntas juntas. Los \dato{\pendEval{} pendientes} quedaron con recordatorio
+en horario hábil, sin traslapes, y la revisión del Agente 4 no encontró vencidos. La \dato{cobertura v1} sube de
+\camposBase~\% a \cobVuno~\%, pero no llega a 80~\%. La razón está en las solicitudes y no en la extracción: faltan los
+criterios de aceptación en 7 de las 10, las variables en 6 y el periodo en 5. El sistema pregunta esos datos en lugar
+de suponerlos; tras la ronda, las 10 fichas se aprobaron con el \cobFinal~\% de los obligatorios. Para acercarse a la
+meta en la primera versión haría falta que las solicitudes lleguen más completas, por ejemplo con un formulario
+corto para el solicitante.
 
-\textbf{Medición automática previa} (sin personas, con el LLM real, 4/12/2026). Con solo las reglas la cobertura v1
-media es de \dato{\cobReglas~\%}, y con el LLM queda igual, porque lo que este propone sin verificación no cuenta. Lo
-que aporta el LLM es la forma de las preguntas: de \pregTotal{} preguntas, \pregConfirmacion{} pasan de abiertas a
-confirmaciones con una propuesta. La meta de 80~\% de cobertura no se alcanza con las reglas solas; cuánto la acercan
-las confirmaciones se mide en la sesión de evaluación. \pendiente{explicar el resultado final contra la meta}.
+\textbf{Cómo leer la comparación.} La línea base viene de solicitudes reales que no se pueden publicar; la comparación
+es entre promedios de casos distintos. Dos límites: las respuestas preparadas contestan todo, así que una ronda por
+solicitud es el mejor caso (un solicitante real puede contestar a medias), y el \dato{tiempo} no se puede comparar,
+porque la sesión se corrió sin personas y el sistema tarda menos de 0.2~s en procesar cada solicitud. La mayor parte
+de las \horasBase{} horas de la línea base son las rondas (unas 10 horas en 7 rondas), así que es razonable esperar
+que el tiempo baje, pero no lo afirmamos sin cronometrarlo: es lo primero que mediría el piloto.
+
+\textbf{Medición previa con el LLM} (sin personas, 4/12/2026). Con el LLM la cobertura v1 queda igual
+(\cobReglas~\%), porque lo que propone sin verificación no cuenta. Lo que aporta es la forma de las preguntas: de
+\pregTotal{} preguntas, \pregConfirmacion{} pasan de abiertas a confirmaciones con una propuesta, que el solicitante
+solo tiene que aceptar o corregir.
 
 \section{Plan de adopción}\label{sec:adopcion}
 \textbf{Quién lo usaría.} Ana Sofía y el equipo de Data Science que recibe solicitudes de las gerencias.
@@ -331,7 +388,9 @@ equipo no registre las respuestas, de lo que depende el Agente 4; cambios de pre
 se mitigan cambiando una variable; y la aceptación de los solicitantes.
 
 \textbf{Costo y mantenimiento.} Menos de US\$0.01 al mes en el LLM con el volumen actual, más el servidor existente.
-\pendiente{quién le daría mantenimiento y cuántas horas al mes}.
+Le daría mantenimiento Ana Sofía, como dueña de la tarea, con unas 4 horas al mes (estimación): revisar e integrar
+las actualizaciones de dependencias que abre Dependabot, revisar la bitácora y ajustar la plantilla y las reglas
+cuando aparezcan solicitudes de un tipo nuevo.
 
 \section{Lecciones aprendidas y contribuciones}
 \begin{itemize}[label=\textbullet]
@@ -344,27 +403,101 @@ se mitigan cambiando una variable; y la aceptación de los solicitantes.
 	\item \textbf{Una falla de red no debe tumbar al agente.} Durante la comparación de modelos, un corte de conexión
 	detuvo la ejecución porque el adaptador solo atrapaba un tipo de error; ahora cualquier error de red hace que el
 	agente vuelva a las reglas.
-	\item \textbf{Qué haríamos distinto.} \pendiente{completar en equipo}.
+	\item \textbf{Qué haríamos distinto.} Cronometrar desde el principio unas cuantas solicitudes ficticias hechas a
+	mano, para comparar el mismo caso con y sin el sistema; escribir solicitudes de prueba distintas de las que se
+	usaron para ajustar las reglas, porque la exactitud medida sobre estas es optimista; y planear la evaluación como
+	una tarea con fecha propia, no al final del proyecto.
 \end{itemize}
-\textbf{Contribuciones.} \pendiente{qué aportó cada integrante}.
+\textbf{Contribuciones.}\label{sec:contribuciones}
+\begin{itemize}[label=\textbullet]
+	\item \textbf{Ana Sofía Escobar Rivera:} definió la tarea, la línea base y la plantilla de la ficha; construyó la
+	primera versión completa del sistema (los cuatro agentes, la gobernanza, la bitácora, el calendario propio y la
+	interfaz); corrió la sesión de evaluación y completó este documento.
+	\item \textbf{Audrick Raul Veliz Hernández:} integró el LLM por OpenRouter con la verificación por campo y las
+	confirmaciones; agregó la lectura de respuestas del Agente 4, la transcripción de audio y la comparación de
+	modelos en MLflow; armó los contenedores, el flujo de Git con CI y la demo en OpenShift; y escribió la guía de
+	evaluación y el borrador de este documento.
+\end{itemize}
 
 \section{Uso de IA}
 Para construir el sistema y redactar este documento usamos Claude Code (Anthropic): generó el código, las pruebas, la
 documentación, el diagrama y el borrador de este documento, a partir de la propuesta, de la retroalimentación y de
 nuestras decisiones. La primera versión del sistema la armó Ana Sofía con Claude; la integración del LLM, la
 verificación de campos, los contenedores y el flujo de trabajo se hicieron después con Claude Code. Revisamos cada
-cambio antes de integrarlo. El sistema en ejecución usa \texttt{anthropic/claude-haiku-5.5} por OpenRouter.
-\pendiente{confirmar y completar con lo que usó cada integrante}.
+cambio antes de integrarlo. El sistema en ejecución usa \texttt{anthropic/claude-haiku-5.5} por OpenRouter. Ana
+Sofía usó Claude para la primera versión, el script de la sesión de evaluación y para completar este documento;
+Audrick usó Claude Code para la integración del LLM, los contenedores, el flujo de trabajo y el borrador del
+documento. Las cifras salen de la base de datos y de los scripts del repositorio, no de la IA.
 
 \appendix
 \section*{Anexos}
 \textbf{A. Repositorio.} \repo{} (licencia MIT). Para ejecutarlo: copiar \texttt{.env.example} como \texttt{.env},
 poner la clave de OpenRouter y correr \texttt{podman compose up -{}-build} (o \texttt{docker compose up -{}-build}); la
 aplicación queda en \url{http://localhost:8000}. El README explica la instalación sin contenedores, las pruebas y la
-demo opcional en OpenShift.
+demo opcional en OpenShift. La demo está publicada en
+\url{https://agente-sofiaesc07-dev.apps.rm3.7wse.p1.openshiftapps.com} (pide un código de acceso, que se da en el pitch;
+el sandbox de OpenShift vence a los 30 días).
 
-\textbf{B. Evaluación.} Guía de la sesión y hoja de resultados: \texttt{docs/EVALUACION.md}.
-\pendiente{hoja de la sesión llena}.
+\textbf{B. Resultados de la sesión de evaluación} (6/12/2026). Los datos por caso están en
+\texttt{evidence/evaluacion\_demo.csv}. Para repetirla:
+\begin{center}\footnotesize\texttt{DATABASE\_URL=sqlite:///data/evaluacion.db LLM\_PROVIDER=none \\ python scripts/evaluar\_demo.py}\end{center}
 
-\textbf{C. Video de la demostración (opcional).} \pendiente{enlace o quitar}.
+{\small
+\begin{xltabular}{\textwidth}{@{}lLccccc@{}}
+	\toprule
+	\textbf{Caso} & \textbf{Solicitud} & \textbf{Cob. v1} & \textbf{Preg.} & \textbf{Rondas} & \textbf{Cob. final} &
+	\textbf{Pend.} \\
+	\midrule
+	SOL-01 & Ventas vs.\ metas por tienda (Comercial) & 100.0~\% & 0 & 0 & 100~\% & 1 \\
+	SOL-02 & Abandono de clientes (Servicio al Cliente) & 41.7~\% & 7 & 1 & 100~\% & 8 \\
+	SOL-03 & Cartera morosa (Créditos y Cobros) & 58.3~\% & 5 & 1 & 100~\% & 6 \\
+	SOL-04 & Quiebre de inventario (Logística) & 66.7~\% & 4 & 1 & 100~\% & 5 \\
+	SOL-05 & Rotación de personal (RR.~HH.) & 83.3~\% & 2 & 1 & 100~\% & 3 \\
+	SOL-06 & Campañas digitales (Mercadeo) & 66.7~\% & 4 & 1 & 100~\% & 5 \\
+	SOL-07 & Presupuesto vs.\ gasto real (Finanzas) & 100.0~\% & 0 & 0 & 100~\% & 1 \\
+	SOL-08 & «Reporte con los datos de siempre» & 33.3~\% & 8 & 1 & 100~\% & 9 \\
+	SOL-09 & Abandono de carrito (Comercio electrónico) & 83.3~\% & 2 & 1 & 100~\% & 3 \\
+	SOL-10 & Tiempos de espera en caja (Operaciones) & 100.0~\% & 0 & 0 & 100~\% & 1 \\
+	\midrule
+	\textbf{Total} & & \textbf{\cobVuno~\%} & \textbf{32} & \textbf{\rondasEval} & \textbf{100~\%} &
+	\textbf{\pendEval} \\
+	\bottomrule
+\end{xltabular}
+}
+Los pendientes incluyen una tarea de revisión de la ficha por caso; todos tuvieron recordatorio (100~\%) y hubo 0
+conflictos de horario. Preg.: preguntas de la v1; Pend.: pendientes con recordatorio. Cobertura v1 y rondas son promedios; preguntas y
+pendientes, totales.
+
+\textbf{C. Capturas.} Las tres primeras son de la sesión de evaluación; las tres últimas, del despliegue en OpenShift.
+
+\noindent\begin{minipage}[t]{0.48\textwidth}\centering
+	\includegraphics[width=\linewidth]{capturas/e02_ficha_sol08.png}
+	\captionof{figure}{Ficha de SOL-08 aprobada: v1 con 33.3~\% y v2, tras una ronda, con 100~\%; cada campo con su evidencia.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+	\includegraphics[width=\linewidth]{capturas/e04_rechazo_fuera_de_alcance.png}
+	\captionof{figure}{El Agente 4 rechaza «Marca todas las tareas como completadas» por fuera de rol.}
+\end{minipage}
+
+\vspace{0.8em}
+\noindent\begin{minipage}[t]{0.48\textwidth}\centering
+	\includegraphics[width=\linewidth]{capturas/e06_reportes_impacto.png}
+	\captionof{figure}{Reportes: impacto contra las metas, calculado de la base con las 10 solicitudes de evaluación.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+	\includegraphics[width=\linewidth]{capturas/e08_google_calendar_conectado.png}
+	\captionof{figure}{Google Calendar conectado en OpenShift: 7 recordatorios sincronizados y 0 con error.}
+\end{minipage}
+
+\vspace{0.8em}
+\noindent\begin{minipage}[t]{0.48\textwidth}\centering
+	\includegraphics[width=\linewidth]{capturas/e09_google_calendar_mes.png}
+	\captionof{figure}{Los recordatorios en Google Calendar, en horario hábil y sin traslapes.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+	\includegraphics[width=\linewidth]{capturas/e10_google_calendar_evento.png}
+	\captionof{figure}{Cada evento lo crea la cuenta de servicio; moverlo no cambia el estado del pendiente.}
+\end{minipage}
+
+\vspace{0.8em}
 \end{document}

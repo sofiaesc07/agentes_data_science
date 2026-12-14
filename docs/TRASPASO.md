@@ -17,7 +17,7 @@ Code lo carga solo al abrir el repositorio. Quien cierre una sesión de trabajo 
 
 | Qué | Cuándo |
 |---|---|
-| Documento final de *Data Science at Work* | 6/12/2026. Completo en `main` desde ese día (PR #23) |
+| Documento final de *Data Science at Work* | 6/12/2026. Completo en `main` (PR #23), etiqueta `entrega-dsaw` |
 | Pitch de *Data Science at Work* | del 7 al 11/12/2026 |
 | Hackathon de *Product Development* | sesiones 9 y 10 (fecha por confirmar) |
 
@@ -59,10 +59,9 @@ Code lo carga solo al abrir el repositorio. Quien cierre una sesión de trabajo 
 
 ### Los dos
 
-1. **Etiqueta `entrega-dsaw`** en `9ae632c`, el commit de `main` con el documento completo.
-2. **Hackathon:** confirmar la fecha de las sesiones 9 y 10, preparar la demo (`docs/DEMO_SCRIPT.md`) y poner
+1. **Hackathon:** confirmar la fecha de las sesiones 9 y 10, preparar la demo (`docs/DEMO_SCRIPT.md`) y poner
    `entrega-hackathon` al terminar.
-3. **Integrar por `develop`.** El PR #23 entró directo a `main`; se sincronizó `develop` después. Los cambios van a una
+2. **Integrar por `develop`.** El PR #23 entró directo a `main`; se sincronizó `develop` después. Los cambios van a una
    rama corta, de ahí a `develop` y de `develop` a `main`.
 
 ### Para después de las entregas

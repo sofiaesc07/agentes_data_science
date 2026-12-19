@@ -4,6 +4,6 @@ coverage==7.18.0
 # Cliente de MLflow para scripts/comparar_modelos.py
 mlflow-skinny==3.18.1
 pip-audit==2.10.1
-ruff==0.17.6
+ruff==0.17.7
 # OPCIONAL: capturas automáticas de la app en ejecución
-playwright>=1.65.3
+playwright>=1.66.0

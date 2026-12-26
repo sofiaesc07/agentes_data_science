@@ -1,6 +1,6 @@
 # Python 3.11+  ·  instalar: py -m pip install -r requirements.txt
-fastapi>=0.166.0
-uvicorn[standard]>=0.56.0
+fastapi>=0.168.4
+uvicorn[standard]>=0.58.0
 SQLAlchemy>=2.1.10,<3
 pydantic>=2.14.4,<3
 pandas>=3.1.2
@@ -8,15 +8,15 @@ python-dotenv>=1.2.4
 python-dateutil>=4.0.0
 icalendar>=7.3.3
 tzdata>=2026.6   # zona America/Guatemala en Windows
-PyYAML>=6.0.4
+PyYAML>=6.0.5
 # Google Calendar (cuenta de servicio u OAuth)
-google-api-python-client>=2.204.0
-google-auth>=2.63.4
-google-auth-oauthlib>=1.5.0
+google-api-python-client>=2.204.1
+google-auth>=2.63.7
+google-auth-oauthlib>=1.6.0
 google-auth-httplib2>=0.4.4
 # Postgres opcional (Neon/Supabase/Render): DATABASE_URL=postgresql://...
-psycopg[binary]>=3.3.10
+psycopg[binary]>=3.3.11
 # Interfaz Streamlit anterior (opcional) y pruebas
-streamlit>=1.68.0,<2
+streamlit>=1.69.0,<2
 pytest>=9.2.0
 httpx>=0.29.0
